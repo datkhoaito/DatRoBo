@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;font:14px system-ui,"Segoe UI",sans-serif;color:#1e293b;overflow:hidden}
-body{display:grid;grid-template-rows:56px minmax(0,1fr) auto 24px}
+body{display:grid;grid-template-rows:56px minmax(0,1fr) auto 0}
 button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:brightness(.93)}
 #top{display:flex;align-items:center;gap:10px;padding:0 14px;justify-content:flex-start;border-bottom:1px solid #e2e8f0;background:#fff}
 #top h1{font-size:18px;margin:0 8px;color:#0f766e;white-space:nowrap}
@@ -35,6 +35,11 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 #cats button{display:block;width:100%;margin-bottom:5px;padding:10px 12px;border-radius:6px;color:#fff;font-weight:700;text-align:left;text-transform:uppercase;font-size:13px}
 #cats button.sel{outline:3px solid #0f172a55}
 #blk{min-width:0;min-height:0;position:relative}.blocklyToolboxDiv{display:none!important}
+/* Các nút thao tác Blockly gọn theo kích thước màn hình */
+.blocklyZoom,.blocklyTrash{transform:scale(clamp(.68, 1vw, .9));transform-origin:bottom right}
+.blocklyZoom>image,.blocklyTrash>image{width:28px!important;height:28px!important}
+.blocklyZoom>g,.blocklyTrash>g{transform:scale(.82);transform-origin:center}
+.blocklyFlyout{font-size:12px}
 #fab{position:absolute;right:20px;bottom:20px;display:flex;flex-direction:column;gap:12px;z-index:6}
 #fab button{width:46px;height:46px;border-radius:50%;color:#fff;font-size:18px;box-shadow:0 2px 6px #0004}
 #side{background:#0f172a;color:#e2e8f0;display:none;flex-direction:column;min-height:0}#main.side #side{display:flex}
@@ -69,7 +74,6 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 .lr{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee}.lr button{background:#fee2e2;color:#b91c1c;border-radius:6px;padding:4px 10px}.er{color:#dc2626;white-space:pre-wrap;font-size:12px}
 #pyv{position:absolute;inset:0;background:#0f172a;color:#e2e8f0;z-index:8;display:none;flex-direction:column}#pyv.show{display:flex}
 #conp{display:none;flex-direction:column;height:clamp(110px,22dvh,200px);max-height:42dvh;min-height:0;background:#0f172a;color:#e2e8f0;border-top:1px solid #334155}#conp.show{display:flex}
-#bCon{background:none;color:#0f766e;font-weight:700;font-size:12px;padding:0 10px}
 #main.dm{grid-template-columns:0 1fr 0}#main.dm #cats{padding:0;box-shadow:none;overflow:hidden}
 .pr{height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden;margin:10px 0}.pr i{display:block;height:100%;width:0;background:#0ea5e9}
 .jw{position:relative;flex:1;aspect-ratio:1;max-width:100%;max-height:100%}.jw svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -93,7 +97,7 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 #iadd{position:absolute;left:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:#0b57c9;color:#fff;font-size:28px;box-shadow:0 2px 6px #0006;z-index:9}
 #ipick{position:absolute;left:18px;bottom:84px;display:none;grid-template-columns:repeat(3,88px);gap:10px;padding:12px;background:#fff;border-radius:10px;box-shadow:0 2px 12px #0005;z-index:10}
 #ipick button{width:88px;height:88px;background:#e2e8f0;border-radius:8px;padding:4px}#ipick button:hover{background:#bae6fd}
-footer{background:#e2e8f0;color:#475569;font-size:12px;display:flex;justify-content:space-between;align-items:center;padding:0 12px}#saveState{color:#0f766e;font-size:11px;white-space:nowrap}
+footer{display:none!important;background:#e2e8f0;color:#475569;font-size:12px;display:flex;justify-content:space-between;align-items:center;padding:0 12px}#saveState{color:#0f766e;font-size:11px;white-space:nowrap}
 @supports(height:100dvh){body{height:100dvh}}
 #cats .advt{margin-top:12px}
 /* Mobile/tablet: landscape-first layout and usable widget picker */
@@ -101,7 +105,7 @@ footer{background:#e2e8f0;color:#475569;font-size:12px;display:flex;justify-cont
 #pick,#ipick{z-index:30;max-width:calc(100% - 20px);max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;grid-template-columns:repeat(4,minmax(54px,68px));gap:8px;padding:10px;background:#fff;border:1px solid #cbd5e1}
 #pick button,#ipick button{width:100%;height:auto;aspect-ratio:1;padding:5px}
 @media (max-width:1024px) and (orientation:landscape){
- body{grid-template-rows:48px minmax(0,1fr) auto 22px}
+ body{grid-template-rows:48px minmax(0,1fr) auto 0}
  #top{gap:5px;padding:0 8px;min-width:0}
  #top h1{font-size:14px;margin:0 3px}
  #top .pill button{padding:6px 8px;font-size:11px}
@@ -125,7 +129,7 @@ footer{background:#e2e8f0;color:#475569;font-size:12px;display:flex;justify-cont
  #rotateNotice span{font-size:14px;line-height:1.5;color:#cbd5e1}
 }
 @media (max-width:1024px){
- body{grid-template-rows:52px minmax(0,1fr) auto 24px}
+ body{grid-template-rows:52px minmax(0,1fr) auto 0}
  #top{gap:5px;padding:0 8px;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:none;min-width:0}
  #top::-webkit-scrollbar{display:none}#top h1{font-size:15px;margin:0 4px;white-space:nowrap}
  #name{width:100px;flex:none}#runControls{flex:none}.ic{width:36px;height:36px;flex:none}.pill{flex:none}.pill button{padding:7px 9px;font-size:12px;white-space:nowrap}
@@ -140,7 +144,7 @@ footer{background:#e2e8f0;color:#475569;font-size:12px;display:flex;justify-cont
  .box{padding:14px}.menu{min-width:0;width:min(280px,calc(100vw - 16px))}
 }
 @media (max-height:520px) and (orientation:landscape){
- body{grid-template-rows:46px minmax(0,1fr) auto 22px}
+ body{grid-template-rows:46px minmax(0,1fr) auto 0}
  #top h1{font-size:14px}#top .ic{width:32px;height:32px}
  #conp{height:clamp(90px,25dvh,130px);max-height:38dvh}
 }
@@ -172,7 +176,7 @@ footer{background:#e2e8f0;color:#475569;font-size:12px;display:flex;justify-cont
 <div id="iot"><div id="itop"><button class="ic" id="iPlay" title="Chạy / sửa">▶</button></div><button id="iadd" title="Thêm widget">+</button><div id="ipick"></div></div></div>
 </div>
 <div id="conp"><div id="conh" title="Kéo lên/xuống để đổi độ cao"></div><div class="bar"><b>Console</b><input id="cin" style="flex:1;padding:5px;border-radius:5px;border:0" placeholder="Gõ lệnh rồi Enter"><button id="bClr">Xoá</button></div><div id="con"></div></div>
-<footer><span id="st">Chưa kết nối thiết bị</span><span id="saveState">Autosave sẵn sàng</span><button id="bCon">Console ▲</button><span id="cnt"></span></footer>
+<footer aria-hidden="true"><span id="st">Chưa kết nối thiết bị</span><span id="saveState">Autosave sẵn sàng</span><span id="cnt"></span></footer>
 <div class="mod" id="dlg"><div class="box"><h3 id="dT"></h3><div id="dB"></div><div class="ra"><button id="dNo">Huỷ</button><button id="dOk">OK</button></div></div></div>
 <div class="menu" id="menu"></div>
 
@@ -493,6 +497,22 @@ addEventListener('pointerdown',requestLandscape,{once:true,passive:true});
 const ws=Blockly.inject('blk',{toolbox:TOOLBOX,theme:THEME,renderer:'zelos',media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',
  grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
 cur=ws;
+// Kéo block ngược về vùng danh mục bên trái để xoá block.
+let lastDragBlock=null;
+ws.addChangeListener(ev=>{
+ if(ev.type!==Blockly.Events.BLOCK_MOVE || !ev.blockId || ev.isUiEvent)return;
+ const b=ws.getBlockById(ev.blockId);if(!b||b.isShadow())return;
+ // Chỉ xử lý khi block đã kết thúc thao tác kéo và phần lớn block nằm trên danh mục.
+ requestAnimationFrame(()=>{
+  if(!b.workspace || !b.getSvgRoot())return;
+  const r=b.getSvgRoot().getBoundingClientRect(),c=$('cats').getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  if(cx>=c.left && cx<=c.right && cy>=c.top && cy<=c.bottom){
+   try{b.dispose(false)}catch(e){}
+   gen();saveAuto();
+  }
+ });
+});
 if(matchMedia('(max-width: 1024px)').matches){try{ws.setScale(0.78)}catch(e){}}
 addEventListener('resize',()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed)}catch(e){} });
 if(matchMedia('(max-width: 1024px)').matches && screen.orientation && screen.orientation.lock){screen.orientation.lock('landscape').catch(()=>{});}
@@ -674,7 +694,7 @@ $('bSet').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();showMenu([
  ['Kho chương trình mẫu',openExamples],
  ['Hướng dẫn sử dụng',openTutorials],
  ['Khôi phục bản autosave gần nhất',restoreAuto],
- ['Hiện/ẩn console',()=>$('bCon').click()],
+ ['Hiện / ẩn Console',()=>{$('conp').classList.contains('show')?hideCon():showCon()}],
  ['Đặt tên Bluetooth cho thiết bị',openBleName],
  ['Cài loader BLE vào thiết bị (USB)',()=>ask('Ghi loader vào main.py trên ESP32 để nạp code qua Bluetooth?','Cài',guard(instLoader))],
  ['Chẩn đoán kết nối BLE',guard(bleDiag)],
@@ -923,8 +943,8 @@ $('cin').onkeydown=guard(async e=>{if(e.key==='Enter'){await send($('cin').value
 $('bClr').onclick=()=>$('con').textContent='';
 $('conh').onpointerdown=e=>{e.preventDefault();const h=$('conh'),y0=e.clientY,h0=$('conp').offsetHeight;h.setPointerCapture(e.pointerId);
  h.onpointermove=m=>{$('conp').style.height=Math.max(90,Math.min(innerHeight*.75,h0+y0-m.clientY))+'px';Blockly.svgResize(ws)};h.onpointerup=()=>{h.onpointermove=null}};
-const showCon=()=>{$('conp').classList.add('show');$('bCon').textContent='Console ▼';setTimeout(()=>Blockly.svgResize(ws),30)};
-$('bCon').onclick=()=>{const p=$('conp');p.classList.toggle('show');$('bCon').textContent=p.classList.contains('show')?'Console ▼':'Console ▲';setTimeout(()=>Blockly.svgResize(ws),30)};
+const showCon=()=>{$('conp').classList.add('show');setTimeout(()=>Blockly.svgResize(ws),30)};
+const hideCon=()=>{$('conp').classList.remove('show');setTimeout(()=>Blockly.svgResize(ws),30)};
 async function usbClose(){try{await usbReader.cancel()}catch(e){}await sleep(200);try{writer.releaseLock()}catch(e){}try{await usbPort.close()}catch(e){}via=null;status()}
 function openFw(){const d=document.createElement('div');
  d.innerHTML='<p style="margin:0 0 10px">Tải file firmware <b>.bin</b> tại micropython.org/download (chọn đúng dòng chip), rồi chọn file bên dưới.</p>';
