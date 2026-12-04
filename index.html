@@ -30,7 +30,7 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 .ic.on{background:var(--app-accent);color:#fff}
 #name{width:200px;height:40px;border:1px solid #cbd5e1;border-radius:20px;padding:0 14px;font:inherit}
 #runControls{display:flex;align-items:center;gap:8px}#runControls[hidden]{display:none!important}
-.pill{display:flex;background:#cbd5e1;border-radius:22px;padding:3px}.pill button{border-radius:20px;padding:8px 16px;background:none;color:#475569;font-weight:600}
+.pill{display:flex;background:#cbd5e1;border-radius:22px;padding:3px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}.pill button{border-radius:20px;padding:8px 12px;background:none;color:#475569;font-weight:600;white-space:nowrap}
 .pill button.on{background:#fff;color:#0284c7;box-shadow:0 1px 3px #0003}
 #main{display:grid;grid-template-columns:170px minmax(0,1fr) 0;min-width:0;min-height:0;position:relative}
 #main.side{grid-template-columns:170px 1fr 40%}
@@ -176,10 +176,17 @@ body.app-dark{--app-bg:#0f172a;--app-panel:#1e293b;--app-text:#e2e8f0}body.app-d
 #bub::after{content:"";position:absolute;right:-10px;bottom:12px;border:8px solid transparent;border-left-color:#0ea5e9;border-right-width:0}
 #mas.r #bub{right:auto;left:100%;margin:0 0 0 8px}
 #mas.r #bub::after{right:auto;left:-10px;border-left-width:0;border-left-color:transparent;border-right:8px solid #0ea5e9}
+
+/* ===== AI Studio ===== */
+#aiStudio{position:absolute;inset:0;display:none;z-index:20;overflow:auto;background:#f1f5f9;padding:14px;overscroll-behavior:contain}
+#aiStudio.show{display:block}.ai-shell{max-width:1500px;margin:0 auto}.ai-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}.ai-top h2{margin:0;font-size:22px;color:#0f172a}.ai-top p{margin:3px 0 0;color:#64748b;font-size:13px}.ai-top-actions,.ai-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ai-status{font-size:12px;color:#475569}.ai-status.ai-bad{color:#dc2626}.ai-subnav{display:flex;gap:6px;border-bottom:1px solid #cbd5e1;margin-bottom:14px;overflow:auto}.ai-subtab{padding:10px 16px;background:transparent;color:#475569;border-radius:9px 9px 0 0;font-weight:700;white-space:nowrap}.ai-subtab.active{background:#fff;color:#6d28d9;box-shadow:inset 0 -3px #7c3aed}.ai-page{display:none}.ai-page.active{display:block}.ai-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:14px}.ai-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:15px;min-width:0;box-shadow:0 1px 3px #0f172a0a}.ai-span-all{grid-column:1/-1}.ai-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}.ai-card h3{margin:0;font-size:16px;color:#0f172a}.ai-card p{margin:4px 0 0;color:#64748b;font-size:12px;line-height:1.5}.ai-tag{font-size:11px;font-weight:700;color:#6d28d9;background:#f3e8ff;border-radius:20px;padding:5px 9px;white-space:nowrap}.ai-video-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#0f172a;border-radius:10px;overflow:hidden}.ai-video-wrap video{width:100%;height:100%;object-fit:contain;display:block}.ai-video-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#cbd5e1;font-size:14px;pointer-events:none}.ai-video-wrap.live .ai-video-empty{display:none}.ai-button{border-radius:8px;padding:9px 13px;font-weight:700;font-size:12px}.ai-button.primary{background:#6d28d9;color:#fff}.ai-button.secondary{background:#e2e8f0;color:#334155}.ai-button.wide{width:100%;margin-top:8px}.ai-form-row{display:flex;gap:7px;margin:10px 0;align-items:center}.ai-input{min-width:0;flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:9px 10px;font:inherit;background:#fff;color:#0f172a}.ai-input.small{flex:0 0 125px}.ai-list{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto;margin:10px 0}.ai-class-row,.ai-model-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px}.ai-class-row b,.ai-model-row b{font-size:13px;overflow-wrap:anywhere}.ai-class-row span,.ai-model-row span{font-size:11px;color:#64748b;overflow-wrap:anywhere}.ai-mini{padding:5px 8px;border-radius:6px;background:#e2e8f0;color:#334155;font-size:11px}.ai-mini.danger{background:#fee2e2;color:#b91c1c}.ai-mini:disabled{opacity:.45;cursor:not-allowed}.ai-upload{display:inline-flex;align-items:center;gap:8px;padding:9px 11px;border:1px dashed #94a3b8;border-radius:8px;color:#475569;font-size:12px;font-weight:600;cursor:pointer;margin:4px 0}.ai-upload input{max-width:160px;font-size:11px}.ai-help{display:block;color:#64748b;font-size:11px;line-height:1.5;margin:8px 0 0}.ai-note{background:#f8fafc;border-left:3px solid #a78bfa;padding:9px 10px;color:#475569;font-size:11px;line-height:1.55;margin:10px 0 0}.ai-toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.ai-toggle-grid label,.ai-bridge{display:flex;align-items:center;gap:7px;font-size:12px;color:#334155}.ai-toggle-grid input,.ai-bridge input{accent-color:#7c3aed}.ai-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.ai-metrics>div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;min-width:0}.ai-metrics small{display:block;color:#64748b;font-size:10px}.ai-metrics b{display:block;font-size:12px;margin-top:3px;overflow-wrap:anywhere}.ai-bridge{padding:9px;background:#f5f3ff;border-radius:8px;margin-top:10px;font-weight:600}.ai-event-log{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto}.ai-log-row{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:6px 8px;border-bottom:1px solid #f1f5f9;font-size:11px}.ai-log-row small{color:#94a3b8}.ai-log-row span{overflow-wrap:anywhere}.ai-log-row.bad{color:#b91c1c}.ai-empty{padding:15px;color:#94a3b8;font-size:12px;text-align:center}.ai-voice-result{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:18px;margin:12px 0}.ai-voice-result small{display:block;color:#6d28d9;font-size:11px}.ai-voice-result strong{display:block;color:#312e81;font-size:22px;margin-top:5px;overflow-wrap:anywhere}.ai-range-label{display:flex;justify-content:space-between;font-size:12px;color:#475569;margin:15px 0 5px}#aiVoiceThreshold{width:100%;accent-color:#7c3aed}#aiVoiceStart{background:#16a34a;color:#fff}
+@media(max-width:900px){#aiStudio{padding:9px}.ai-grid{grid-template-columns:1fr}.ai-span-all{grid-column:auto}.ai-top{align-items:flex-start;flex-direction:column}.ai-top-actions{width:100%;justify-content:space-between}.ai-card{padding:12px}.ai-class-row,.ai-model-row{grid-template-columns:1fr auto}.ai-class-row span,.ai-model-row span{grid-column:1/-1;grid-row:2}.ai-class-row button,.ai-model-row button{grid-column:2;grid-row:1}}
+@media(max-width:520px){.ai-form-row{flex-wrap:wrap}.ai-input{flex-basis:100%}.ai-input.small{flex:1}.ai-toggle-grid{grid-template-columns:1fr}.ai-card-head{flex-direction:column}.ai-video-wrap{aspect-ratio:4/3}}
+body.app-dark #aiStudio{background:#0f172a;color:#e2e8f0}body.app-dark .ai-card{background:#1e293b;border-color:#334155}body.app-dark .ai-card h3,body.app-dark .ai-top h2{color:#f8fafc}body.app-dark .ai-card p,body.app-dark .ai-help,body.app-dark .ai-status,body.app-dark .ai-class-row span,body.app-dark .ai-model-row span{color:#cbd5e1}body.app-dark .ai-input{background:#0f172a;color:#e2e8f0;border-color:#475569}body.app-dark .ai-metrics>div,body.app-dark .ai-note{background:#0f172a;border-color:#334155;color:#cbd5e1}body.app-dark .ai-toggle-grid label,body.app-dark .ai-bridge{color:#e2e8f0}body.app-dark .ai-bridge{background:#312e81}body.app-dark .ai-class-row,body.app-dark .ai-model-row{border-color:#334155}body.app-dark .ai-subtab.active{background:#1e293b;color:#c4b5fd}body.app-dark .ai-subnav{border-color:#334155}body.app-dark .ai-voice-result{background:#312e81;border-color:#4c1d95}body.app-dark .ai-voice-result strong{color:#ede9fe}
 </style></head><body>
 <div id="rotateNotice" role="status" aria-live="polite"><div class="rotateCard"><div class="rotateIcon">↻</div><strong>Vui lòng xoay ngang thiết bị</strong><span>DAT ROBO được tối ưu cho điện thoại và máy tính bảng ở chế độ ngang.</span></div></div>
 <div id="top"><h1>DAT ROBO</h1>
-<div class="pill"><button class="on" id="mB">Khối lệnh</button><button id="mP">Python</button><button id="mD">Điều khiển</button><button id="mI">Dashboard</button></div><div id="runControls"><button class="ic" id="bRun" style="background:#0ea5e9;color:#fff" title="Chạy tạm trên ESP32 (không ghi đè)">▶</button><button class="ic" id="bStop" style="background:#ef4444;color:#fff" title="Dừng chương trình">■</button></div>
+<div class="pill"><button class="on" id="mB">Khối lệnh</button><button id="mP">Python</button><button id="mD">Điều khiển</button><button id="mI">Dashboard</button><button id="mA">AI Studio</button></div><div id="runControls"><button class="ic" id="bRun" style="background:#0ea5e9;color:#fff" title="Chạy tạm trên ESP32 (không ghi đè)">▶</button><button class="ic" id="bStop" style="background:#ef4444;color:#fff" title="Dừng chương trình">■</button></div>
 <input id="name" value="untitled"><button hidden class="ic" id="bDl">⤓</button><button hidden class="ic" id="bOpen">⤒</button>
 <button class="ic" id="bUndo" title="Hoàn tác" aria-label="Undo">↶</button><button class="ic" id="bRedo" title="Làm lại" aria-label="Redo">↷</button><button class="ic" id="bFull" title="Toàn màn hình" aria-label="Fullscreen">⛶</button><button class="ic" id="bLang" title="Tiếng Việt / English">VI</button><button class="ic" id="bSet" title="Cài đặt">⚙</button><button class="ic" id="bBle" title="Kết nối BLE">ᛒ</button><button class="ic" id="bUsb" title="Kết nối USB" style="font-size:11px">USB</button>
 <input type="file" id="fOpen" accept=".json" hidden></div>
@@ -191,7 +198,68 @@ body.app-dark{--app-bg:#0f172a;--app-panel:#1e293b;--app-text:#e2e8f0}body.app-d
 <div id="mas"><div id="bub"></div><svg viewBox="0 0 84 92"><line x1="42" y1="6" x2="42" y2="16" stroke="#475569" stroke-width="3"/><circle cx="42" cy="6" r="5" fill="#f97316"/><rect x="10" y="16" width="64" height="48" rx="16" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/><rect x="18" y="26" width="48" height="26" rx="10" fill="#0f172a"/><circle cx="32" cy="37" r="5" fill="#67e8f9"/><circle cx="52" cy="37" r="5" fill="#67e8f9"/><rect class="mouth" x="36" y="45" width="12" height="3" rx="1.5" fill="#67e8f9"/><rect x="22" y="66" width="40" height="22" rx="8" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/><circle cx="42" cy="77" r="4" fill="#fff"/></svg></div>
 <div id="dash"><div id="dtop"><button class="ic" id="dPlay" title="Chạy / sửa">▶</button><button class="ic" id="dBle" title="Kết nối BLE">ᛒ</button></div>
 <button id="add" title="Thêm thành phần">+</button><div id="pick"></div></div>
-<div id="iot"><div id="itop"><button class="ic" id="iPlay" title="Chạy / sửa">▶</button></div><button id="iadd" title="Thêm widget">+</button><div id="ipick"></div></div></div>
+<div id="iot"><div id="itop"><button class="ic" id="iPlay" title="Chạy / sửa">▶</button></div><button id="iadd" title="Thêm widget">+</button><div id="ipick"></div></div>
+<div id="aiStudio">
+ <div class="ai-shell">
+  <div class="ai-top"><div><h2>AI Studio</h2><p>Huấn luyện và chạy AI trực tiếp trên thiết bị · Local-first</p></div><div class="ai-top-actions"><span id="aiDbStatus" class="ai-status">Đang khởi tạo bộ nhớ AI…</span><button id="aiBleConnect" class="ai-button secondary">Kết nối BLE</button></div></div>
+  <div class="ai-subnav"><button class="ai-subtab active" data-ai-tab="vision">Vision AI</button><button class="ai-subtab" data-ai-tab="voice">Voice AI</button><button class="ai-subtab" data-ai-tab="models">Models & Offline</button></div>
+  <section id="aiPageVision" class="ai-page active">
+   <div class="ai-grid">
+    <div class="ai-card">
+     <div class="ai-card-head"><div><h3>Camera & nhận diện</h3><p>Camera chỉ được bật khi bạn nhấn nút hoặc bật một module.</p></div><span id="aiVisionStatus" class="ai-status">Camera chưa bật</span></div>
+     <div class="ai-video-wrap"><video id="aiVideo" playsinline muted></video><div class="ai-video-empty">📷<span>Camera Preview</span></div></div>
+     <div class="ai-actions"><button id="aiCameraStart" class="ai-button primary">Bật camera</button><button id="aiCameraStop" class="ai-button secondary">Tắt camera</button></div>
+     <div class="ai-toggle-grid">
+      <label><input type="checkbox" id="aiUseHand"> Hand Gesture</label><label><input type="checkbox" id="aiUseFace"> Face / Eye / Mouth</label>
+      <label><input type="checkbox" id="aiUseBrightness"> Brightness</label><label><input type="checkbox" id="aiUseClassifier"> Custom Classifier</label>
+     </div>
+     <div class="ai-metrics"><div><small>Hand</small><b id="aiHandValue">—</b></div><div><small>Face</small><b id="aiFaceValue">—</b></div><div><small>Brightness</small><b id="aiBrightnessValue">—</b></div><div><small>Image classifier</small><b id="aiVisionPrediction">—</b></div></div>
+     <label class="ai-bridge"><input type="checkbox" id="aiBridgeToggle"> Gửi sự kiện AI xuống ESP32 qua BLE</label><small id="aiBridgeStatus" class="ai-help">Mặc định tắt. Chỉ gửi khi bạn chủ động bật và đã kết nối BLE.</small>
+    </div>
+    <div class="ai-card">
+     <div class="ai-card-head"><div><h3>Custom Image Classification</h3><p>Tạo lớp, thu thập ảnh và huấn luyện bộ phân loại nhẹ chạy offline.</p></div><span class="ai-tag">Training cục bộ</span></div>
+     <div class="ai-form-row"><input id="aiClassName" class="ai-input" placeholder="Tên lớp, ví dụ: chai_nuoc"><button id="aiAddClass" class="ai-button primary">+ Tạo lớp</button></div>
+     <div id="aiClassList" class="ai-list">Đang tải lớp…</div>
+     <div class="ai-form-row"><select id="aiClassSelect" class="ai-input"></select><button id="aiCaptureSample" class="ai-button secondary">Chụp ảnh</button></div>
+     <label class="ai-upload">Tải ảnh từ thiết bị<input type="file" id="aiImageFiles" accept="image/*" multiple></label>
+     <button id="aiTrainVision" class="ai-button primary wide">Training Image Classifier</button>
+     <p id="aiVisionTrainStatus" class="ai-help">Cần ít nhất 2 lớp, mỗi lớp tối thiểu 2 ảnh; khuyến nghị 10–20 ảnh/lớp.</p>
+     <p id="aiVisionTabHint" class="ai-note"></p>
+    </div>
+    <div class="ai-card ai-span-all">
+     <div class="ai-card-head"><div><h3>AI Event Monitor</h3><p>Các sự kiện nhận diện gần nhất. Dùng Event ID để cấu hình block AI trong Blockly.</p></div><button id="aiCopyIds" class="ai-button secondary">Copy Event IDs</button></div>
+     <div id="aiEventLog" class="ai-event-log"><div class="ai-empty">Chưa có sự kiện AI.</div></div>
+    </div>
+   </div>
+  </section>
+  <section id="aiPageVoice" class="ai-page">
+   <div class="ai-grid">
+    <div class="ai-card">
+     <div class="ai-card-head"><div><h3>Voice Command Training</h3><p>Tự thu mẫu tiếng Việt hoặc tiếng Anh cho từng lệnh.</p></div><span class="ai-tag">Fixed commands · Offline</span></div>
+     <div class="ai-form-row"><input id="aiCommandName" class="ai-input" placeholder="Tên lệnh, ví dụ: Bật đèn"><select id="aiCommandLang" class="ai-input small"><option value="vi">Tiếng Việt</option><option value="en">English</option></select><button id="aiAddCommand" class="ai-button primary">+ Tạo lệnh</button></div>
+     <div id="aiCommandList" class="ai-list">Đang tải lệnh…</div>
+     <div class="ai-form-row"><select id="aiCommandSelect" class="ai-input"></select></div>
+     <button id="aiRecordSample" class="ai-button primary wide">● Thu âm mẫu 2,5 giây</button>
+     <button id="aiTrainVoice" class="ai-button secondary wide">Training Voice Model</button>
+     <p id="aiVoiceStatus" class="ai-help">Mỗi lệnh nên có 5–10 mẫu, đọc khác tốc độ và âm lượng. Hãy thu thêm mẫu “Không có lệnh / Background” trong môi trường yên tĩnh và có tiếng nền.</p>
+    </div>
+    <div class="ai-card">
+     <div class="ai-card-head"><div><h3>Voice AI Runtime</h3><p>Nhận diện các lệnh đã huấn luyện, không phải chuyển giọng nói thành văn bản tự do.</p></div></div>
+     <div class="ai-voice-result"><small>Kết quả gần nhất</small><strong id="aiVoicePrediction">Chưa chạy</strong></div>
+     <label class="ai-range-label">Ngưỡng nhận diện <b id="aiVoiceThresholdVal">82%</b></label><input type="range" id="aiVoiceThreshold" min="55" max="98" value="82" step="1">
+     <div class="ai-actions"><button id="aiVoiceStart" class="ai-button primary">Bắt đầu nghe</button><button id="aiVoiceStop" class="ai-button secondary">Dừng micro</button></div>
+     <div class="ai-note">Để giảm kích hoạt nhầm, model cần lớp nền “Không có lệnh”, confidence threshold và xác nhận dự đoán liên tiếp. Hiệu quả tiếng Việt cần kiểm thử với giọng vùng miền và tiếng ồn thực tế.</div>
+    </div>
+   </div>
+  </section>
+  <section id="aiPageModels" class="ai-page">
+   <div class="ai-grid">
+    <div class="ai-card"><div class="ai-card-head"><div><h3>Models trên thiết bị</h3><p>Model được lưu trong IndexedDB của trình duyệt hiện tại.</p></div><button id="aiRefreshModels" class="ai-button secondary">Làm mới</button></div><div id="aiModelList" class="ai-list">Đang tải model…</div><div class="ai-actions"><button id="aiExportModels" class="ai-button primary">Xuất model JSON</button><label class="ai-upload">Nhập model JSON<input type="file" id="aiImportFile" accept="application/json"></label></div></div>
+    <div class="ai-card"><div class="ai-card-head"><div><h3>Chuẩn bị chạy Offline</h3><p>Vision Hand/Face cần MediaPipe WASM và model dựng sẵn.</p></div><span class="ai-tag">Download một lần</span></div><button id="aiCacheAssets" class="ai-button primary wide">Tải tài nguyên Hand / Face để dùng offline</button><p class="ai-help">Cần Internet ở lần tải đầu tiên. Sau khi tải thành công, tải lại trang để Service Worker kiểm soát tài nguyên. Camera và micro vẫn cần quyền truy cập của trình duyệt.</p><div class="ai-note"><b>Giới hạn bản hiện tại:</b> Image Classification là bộ phân loại đặc trưng ảnh nhẹ (không phải MobileNet/deep learning). Voice AI là bộ phân loại mẫu âm học cố định. Hai phần này chạy cục bộ; Hand/Face dùng MediaPipe sau khi có tài nguyên cục bộ hoặc đã được cache.</div></div>
+   </div>
+  </section>
+ </div>
+</div></div>
 </div>
 <div id="conp"><div id="conh" title="Kéo lên/xuống để đổi độ cao"></div><div class="bar"><b>Console</b><input id="cin" style="flex:1;padding:5px;border-radius:5px;border:0" placeholder="Gõ lệnh rồi Enter"><button id="bClr">Xoá</button></div><div id="con"></div></div>
 <footer aria-hidden="true"><span id="st">Chưa kết nối thiết bị</span><span id="saveState">Autosave sẵn sàng</span><span id="cnt"></span></footer>
@@ -614,7 +682,7 @@ if(Blockly.dialog){   /* Tạo biến, xác nhận... của Blockly cũng dùng 
  Blockly.dialog.setPrompt((m,d,cb)=>askName(m,d,cb,'OK'));Blockly.dialog.setAlert((m,cb)=>ask(m,'OK',()=>cb&&cb()));Blockly.dialog.setConfirm((m,cb)=>ask(m,'OK',()=>cb(true)))}
 try{LIBS=JSON.parse(localStorage.getItem('esp32ide_libs')||'[]')}catch(e){LIBS=[]}
 /* Sinh code: trả về [danh sách import/def, thân code] không kèm phần finish mặc định */
-function parts(x){const f=P.finish;P.finish=c=>c;P.bg_=[];try{const b=P.workspaceToCode(x);return[Object.values(P.definitions_||{}),(P.bg_.length?P.bg_.join('\n')+'\n':'')+b]}finally{P.finish=f;P.bg_=[]}}
+function parts(x){const f=P.finish;P.finish=c=>c;P.bg_=[];P.aiHandlers_=[];try{const b=P.workspaceToCode(x);return[Object.values(P.definitions_||{}),(P.bg_.length?P.bg_.join('\n')+'\n':'')+b,[...(P.aiHandlers_||[])]]}finally{P.finish=f;P.bg_=[];P.aiHandlers_=[]}}
 function hparts(s){const h=new Blockly.Workspace();try{Blockly.serialization.workspaces.load(s,h);return parts(h)}finally{h.dispose()}}
 /* Phần chương trình trên ESP32 nhận lệnh "idThanhPhan:nộiDung" qua BLE và gọi hàm xử lý tương ứng */
 const BLE=D=>`import bluetooth, machine
@@ -623,6 +691,9 @@ try:
 except ImportError:
   dr = None
 nut_app = ''
+ai_value = ''
+ai_confidence = 0.0
+AI_HANDLERS = globals().get('AI_HANDLERS', {})
 ble_conn = None
 rxb = ''
 
@@ -632,6 +703,15 @@ def _so(v):
     try: return float(v)
     except ValueError: return v
 
+def _ai_handle(p):
+  global ai_value, ai_confidence
+  ai_id, _, payload = p.partition(':')
+  ai_value, _, conf = payload.partition(':')
+  try: ai_confidence = float(conf)
+  except ValueError: ai_confidence = 0.0
+  handler = AI_HANDLERS.get(ai_id)
+  if handler: handler(ai_value, ai_confidence)
+
 def xu_ly(c):
   global nut_app
   if c[:1] == '#':
@@ -640,6 +720,13 @@ def xu_ly(c):
       f = open('ble_name.txt', 'w'); f.write(c[6:].strip()[:20]); f.close(); machine.reset()
     return
   i, _, p = c.partition(':')
+  if i == 'AI':
+    try:
+      import micropython
+      micropython.schedule(_ai_handle, p)
+    except Exception:
+      _ai_handle(p)
+    return
 ${D.join('\n')}
   if i[:1] == 'w' and p in ('U', 'D', 'L', 'R', 'S', 'a', 'b', 'c', 'd'): nut_app = '' if p == 'S' else p
   if len(c) > 2 and c[0] == 'w' and c[1].isdigit() and ':' in c: return
@@ -705,6 +792,7 @@ function gen(){if($('manual').checked)return;const defs=[],H=[],D=[];
   H.push(`def h_${w.id}_${k}(${par||''}):\n`+r[1].replace(/^/gm,'  '));
   D.push(`  if i=='${w.id}'${par?'':` and p=='${k}'`}: h_${w.id}_${k}(${arg||''})`)}));
  const m=parts(ws);
+ if(m[2]&&m[2].length){const pairs=m[2].map(x=>`${JSON.stringify(x.id)}: ${x.fn}`).join(', ');defs.push(`AI_HANDLERS = {${pairs}}`)}
  $('py').value=[[...new Set([...m[0],...defs])].join('\n'),H.join('\n\n'),BLE(D),m[1]].filter(x=>x.trim()).join('\n\n');
  $('cnt').textContent='Số block: '+ws.getAllBlocks(false).length;saveAuto()}
 ws.addChangeListener(e=>{if(!e.isUiEvent)gen();saveAuto()});addEventListener('resize',()=>Blockly.svgResize(ws));
@@ -1112,8 +1200,8 @@ $('dPlay').onclick=guard(async()=>{
 });
 let M='b';
 function layoutDash(){$('main').classList.toggle('dm',M!=='b'&&$('ed').style.display!=='block')}
-function mode(m){M=m;$('top').classList.toggle('top-compact',m==='d'||m==='i');dash.classList.toggle('show',m==='d');$('iot').classList.toggle('show',m==='i');$('pyv').classList.toggle('show',m==='p');$('runControls').hidden=!(m==='b'||m==='p');
- ['b','p','d','i'].forEach(k=>$('m'+k.toUpperCase()).classList.toggle('on',k===m));
+function mode(m){M=m;$('top').classList.toggle('top-compact',m==='d'||m==='i'||m==='a');dash.classList.toggle('show',m==='d');$('iot').classList.toggle('show',m==='i');$('aiStudio').classList.toggle('show',m==='a');$('pyv').classList.toggle('show',m==='p');$('runControls').hidden=!(m==='b'||m==='p');
+ ['b','p','d','i','a'].forEach(k=>$('m'+k.toUpperCase()).classList.toggle('on',k===m));
  Blockly.hideChaff();   /* đóng hộp chọn, menu, flyout nằm ngoài vùng Blockly */
  ws.getInjectionDiv().style.visibility=m==='b'?'visible':'hidden';
  if(m==='b'){
@@ -1124,7 +1212,7 @@ function mode(m){M=m;$('top').classList.toggle('top-compact',m==='d'||m==='i');d
  }
  if(m!=='b')ws.getToolbox().clearSelection();
  layoutDash();if(m==='b')setTimeout(()=>Blockly.svgResize(ws),30)}
-['b','p','d','i'].forEach(k=>$('m'+k.toUpperCase()).onclick=()=>mode(k));
+['b','p','d','i','a'].forEach(k=>$('m'+k.toUpperCase()).onclick=()=>mode(k));
 
 /* ===== Dự án: lưu / mở ===== */
 $('bDl').onclick=()=>{const s=JSON.stringify({version:2,name:$('name').value,blocks:Blockly.serialization.workspaces.save(ws),dash:W,iot:IW,libs:LIBS,py:$('py').value,manual:$('manual').checked,mas:MAS,settings:{iot:IC}},null,2);
@@ -1325,13 +1413,13 @@ $('bFull').onclick=async()=>{
  try{
   if(!document.fullscreenElement){await document.documentElement.requestFullscreen();document.body.classList.add('app-fullscreen')}
   else{await document.exitFullscreen();document.body.classList.remove('app-fullscreen')}
-  setTimeout(()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed)}catch(e){}},100);
+  setTimeout(()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed);if(M==='a')$('aiStudio').style.height='100%'}catch(e){}},100);
  }catch(e){log('[Toàn màn hình] Trình duyệt không hỗ trợ hoặc đã từ chối yêu cầu.\n')}
 };
 document.addEventListener('fullscreenchange',()=>{
  $('bFull').textContent=document.fullscreenElement?'⤢':'⛶';
  document.body.classList.toggle('app-fullscreen',!!document.fullscreenElement);
- setTimeout(()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed)}catch(e){}},100);
+ setTimeout(()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed);if(M==='a')$('aiStudio').style.height='100%'}catch(e){}},100);
 });
 function openAppearanceSettings(){
  const d=document.createElement('div');
@@ -1346,8 +1434,8 @@ function openAppearanceSettings(){
  $('uiTheme').value=uiPrefs.theme;$('uiAccent').value=uiPrefs.accent;$('uiFont').value=String(uiPrefs.fontSize);
 }
 const UI_TEXT={
- vi:{mB:'Khối lệnh',mP:'Python',mD:'Điều khiển',mI:'Dashboard',manual:'Sửa tay (ngừng tự cập nhật từ block)',edOk:'Xong',bClr:'Xoá'},
- en:{mB:'Blocks',mP:'Python',mD:'Control',mI:'Dashboard',manual:'Manual edit (stop updating from blocks)',edOk:'Done',bClr:'Clear'}
+ vi:{mB:'Khối lệnh',mP:'Python',mD:'Điều khiển',mI:'Dashboard',mA:'AI Studio',manual:'Sửa tay (ngừng tự cập nhật từ block)',edOk:'Xong',bClr:'Xoá'},
+ en:{mB:'Blocks',mP:'Python',mD:'Control',mI:'Dashboard',mA:'AI Studio',manual:'Manual edit (stop updating from blocks)',edOk:'Done',bClr:'Clear'}
 };
 function applyLanguage(){
  const en=uiPrefs.language==='en',dict=UI_TEXT[en?'en':'vi'];
@@ -1359,6 +1447,122 @@ function applyLanguage(){
 $('bLang').onclick=()=>{uiPrefs.language=uiPrefs.language==='vi'?'en':'vi';saveUiPrefs();applyLanguage()};
 $('bSet').addEventListener('click',()=>{});
 applyUiPrefs();applyLanguage();
+
+/* ===== Blockly AI event blocks: AI runs in browser, handler runs on ESP32 ===== */
+Blockly.Blocks.ai_when_event={init:function(){this.appendDummyInput().appendField('khi nhận sự kiện AI ID').appendField(new Blockly.FieldTextInput('voice_cmd_001'), 'EVENT');this.appendStatementInput('DO').appendField('thực hiện');this.setColour('#7c3aed');this.setTooltip('ID phải trùng với Event ID trong AI Studio. Nội dung chạy trên ESP32 khi trình duyệt gửi sự kiện qua BLE.')}};
+Blockly.Blocks.ai_event_value={init:function(){this.appendDummyInput().appendField('giá trị sự kiện AI');this.setOutput(true,'String');this.setColour('#8b5cf6')}};
+Blockly.Blocks.ai_event_confidence={init:function(){this.appendDummyInput().appendField('độ tin cậy sự kiện AI');this.setOutput(true,'Number');this.setColour('#8b5cf6')}};
+F.ai_when_event=(b,g)=>{const id=String(b.getFieldValue('EVENT')||'').trim().replace(/[^A-Za-z0-9_-]/g,'_')||'event';const fn='ai_handler_'+id.replace(/[^A-Za-z0-9_]/g,'_');const body=g.statementToCode(b,'DO')||g.PASS;const globals=gl(b,g);g.definitions_[fn]=`def ${fn}(ai_value, ai_confidence):\n${globals}${body}`;g.aiHandlers_??=[];if(!g.aiHandlers_.some(x=>x.id===id))g.aiHandlers_.push({id,fn});return ''};
+F.ai_event_value=()=>['ai_value',P.ORDER_ATOMIC];F.ai_event_confidence=()=>['ai_confidence',P.ORDER_ATOMIC];
+CATS.push(['AI','#7c3aed',[bk('ai_when_event'), 'ai_event_value','ai_event_confidence']]);
+
+/* ===== AI Studio implementation ===== */
+/* ================= DAT ROBO AI STUDIO =================
+ * Local-first AI modules. No audio/video is uploaded to a server.
+ * Custom image classifier is a lightweight visual-feature k-NN MVP.
+ * Voice is a fixed-command acoustic-template classifier, not free dictation.
+ */
+const AI_DB_NAME='datrobo_ai_studio',AI_DB_VERSION=1;
+let aiDB=null,aiConfig={classes:[],commands:[{id:'voice_background',name:'Không có lệnh / Background',reserved:true}],voiceThreshold:0.82,visionThreshold:0.68};
+let aiCamera=null,aiVisionTimer=0,aiMp=null,aiHandTask=null,aiFaceTask=null,aiVisionBusy=false;
+let aiVisionOptions={hand:false,face:false,brightness:false,classifier:false};
+let aiVisionModel=null,aiVoiceModel=null,aiLastStates={},aiEventTimes={},aiEventLog=[];
+let aiVoiceStream=null,aiVoiceContext=null,aiVoiceProcessor=null,aiVoiceSource=null,aiVoiceRing=[],aiVoiceLastRun=0,aiVoiceBusy=false,aiVoiceCandidate='',aiVoiceCandidateCount=0,aiVoiceLastFire=0,aiVoiceLatchedId='';
+let aiRecordStream=null;
+const aiNow=()=>new Date().toLocaleTimeString();
+const aiUid=p=>p+'_'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,'').slice(0,12):Math.random().toString(36).slice(2,14));
+const aiSlug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,28)||'item';
+function aiOpenDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('Trình duyệt không hỗ trợ IndexedDB'));return}const q=indexedDB.open(AI_DB_NAME,AI_DB_VERSION);q.onupgradeneeded=()=>{const d=q.result;['meta','visionSamples','voiceSamples','models'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};q.onsuccess=()=>{aiDB=q.result;resolve(aiDB)};q.onerror=()=>reject(q.error||new Error('Không mở được IndexedDB'))})}
+function aiStore(name,mode='readonly'){return aiDB.transaction(name,mode).objectStore(name)}
+function aiReq(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function aiGetAll(store){return aiReq(aiStore(store).getAll())}
+async function aiGet(store,id){return aiReq(aiStore(store).get(id))}
+async function aiPut(store,value){return aiReq(aiStore(store,'readwrite').put(value))}
+async function aiDelete(store,id){return aiReq(aiStore(store,'readwrite').delete(id))}
+async function aiLoadConfig(){const c=await aiGet('meta','config');if(c)aiConfig={...aiConfig,...c};}
+async function aiSaveConfig(){await aiPut('meta',{id:'config',...aiConfig});$('aiDbStatus').textContent='Đã lưu cục bộ';}
+function aiSetStatus(id,msg,bad=false){const e=$(id);if(!e)return;e.textContent=msg;e.classList.toggle('ai-bad',!!bad)}
+function aiLog(text,kind='info'){const item={time:aiNow(),text:String(text),kind};aiEventLog.unshift(item);aiEventLog=aiEventLog.slice(0,30);const box=$('aiEventLog');if(box){box.innerHTML='';aiEventLog.forEach(x=>{const r=document.createElement('div');r.className='ai-log-row '+(x.kind==='bad'?'bad':'');const t=document.createElement('small');t.textContent=x.time;const s=document.createElement('span');s.textContent=x.text;r.append(t,s);box.append(r)})}}
+function aiEventIdLabel(id){return `<code>${String(id).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</code>`}
+async function aiEmitEvent(id,value,confidence=1){const now=Date.now(),key=id+':'+String(value);if(aiEventTimes[key]&&now-aiEventTimes[key]<1400)return;aiEventTimes[key]=now;const conf=Math.max(0,Math.min(1,Number(confidence)||0));aiLog(`AI event ${id} = ${value} (${Math.round(conf*100)}%)`);if(!$('aiBridgeToggle')?.checked)return;if(via!=='ble'){aiSetStatus('aiBridgeStatus','Cần kết nối ESP32 bằng BLE để gửi sự kiện.',true);return}try{const v=String(value).replace(/[:\r\n]/g,'_').slice(0,80);await send(`AI:${id}:${v}:${conf.toFixed(3)}\n`);aiSetStatus('aiBridgeStatus','Đã gửi sự kiện qua BLE')}catch(e){aiSetStatus('aiBridgeStatus','Gửi sự kiện lỗi: '+e.message,true)}}
+function aiTransition(id,state,confidence=1){if(aiLastStates[id]===state)return;aiLastStates[id]=state;aiEmitEvent(id,state,confidence)}
+function aiActiveTransition(id,active,value,confidence=1){if(active){if(aiLastStates[id]!==true){aiLastStates[id]=true;aiEmitEvent(id,value,confidence)}}else aiLastStates[id]=false}
+
+/* ---------- Vision: local feature classifier ---------- */
+function aiCanvasFeatures(canvas){const c=document.createElement('canvas');c.width=16;c.height=16;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(canvas,0,0,16,16);const d=x.getImageData(0,0,16,16).data;const gray=[];const hist=new Array(24).fill(0);for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;gray.push(.299*r+.587*g+.114*b);hist[Math.min(7,Math.floor(r*8))]++;hist[8+Math.min(7,Math.floor(g*8))]++;hist[16+Math.min(7,Math.floor(b*8))]++}for(let i=0;i<hist.length;i++)hist[i]/=256;const edge=[];for(let y=0;y<16;y+=2)for(let xx=0;xx<16;xx+=2){const k=y*16+xx;edge.push(Math.min(1,Math.abs(gray[k]-(gray[k+1]||0))+Math.abs(gray[k]-(gray[k+16]||0))))}return gray.concat(hist,edge)}
+function aiFeatureDistance(a,b){let s1=0,s2=0,s3=0;for(let i=0;i<256;i++){const z=a[i]-b[i];s1+=z*z}for(let i=256;i<280;i++){const z=a[i]-b[i];s2+=z*z}for(let i=280;i<a.length;i++){const z=a[i]-b[i];s3+=z*z}return .52*s1/256+.25*s2/24+.23*s3/64}
+function aiPredictVision(features,model=aiVisionModel){if(!model?.samples?.length)return null;const nearest=model.samples.map(s=>({id:s.classId,name:s.name,d:aiFeatureDistance(features,s.features)})).sort((a,b)=>a.d-b.d).slice(0,5);const votes={};nearest.forEach((n,i)=>{const w=1/(n.d+.025);votes[n.id]??={name:n.name,score:0};votes[n.id].score+=w/(1+i*.22)});const arr=Object.entries(votes).map(([id,v])=>({id,name:v.name,score:v.score})).sort((a,b)=>b.score-a.score);const sum=arr.reduce((s,x)=>s+x.score,0)||1;return {...arr[0],confidence:arr[0].score/sum,distance:nearest[0]?.d||1}}
+async function aiBlobFeatures(blob){const c=document.createElement('canvas');c.width=16;c.height=16;const x=c.getContext('2d',{willReadFrequently:true});if(window.createImageBitmap){const bmp=await createImageBitmap(blob);x.drawImage(bmp,0,0,16,16);bmp.close?.()}else{const u=URL.createObjectURL(blob);try{const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});x.drawImage(im,0,0,16,16)}finally{URL.revokeObjectURL(u)}}return aiCanvasFeatures(c)}
+async function aiRenderClasses(){const samples=await aiGetAll('visionSamples');const box=$('aiClassList');box.innerHTML='';aiConfig.classes.forEach(cl=>{const count=samples.filter(s=>s.classId===cl.id).length;const row=document.createElement('div');row.className='ai-class-row';const name=document.createElement('b');name.textContent=cl.name;const meta=document.createElement('span');meta.textContent=`${count} ảnh · Event ID: vision_class_${cl.id}`;const del=document.createElement('button');del.textContent='Xóa';del.className='ai-mini danger';del.onclick=async()=>{if(!confirm(`Xóa lớp ${cl.name} và toàn bộ ảnh mẫu?`))return;for(const s of samples.filter(s=>s.classId===cl.id))await aiDelete('visionSamples',s.id);aiConfig.classes=aiConfig.classes.filter(x=>x.id!==cl.id);await aiSaveConfig();await aiRenderClasses();aiRenderClassSelect();};row.append(name,meta,del);box.append(row)});if(!aiConfig.classes.length)box.textContent='Chưa có lớp nhận diện. Hãy tạo lớp đầu tiên.'}
+function aiRenderClassSelect(){const s=$('aiClassSelect');s.innerHTML='';aiConfig.classes.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;s.append(o)});}
+async function aiAddClass(){const name=$('aiClassName').value.trim();if(!name)return aiSetStatus('aiVisionTrainStatus','Nhập tên lớp trước.',true);if(aiConfig.classes.some(c=>c.name.toLowerCase()===name.toLowerCase()))return aiSetStatus('aiVisionTrainStatus','Tên lớp đã tồn tại.',true);const c={id:'vision_'+aiSlug(name)+'_'+Math.random().toString(36).slice(2,5),name};aiConfig.classes.push(c);$('aiClassName').value='';await aiSaveConfig();await aiRenderClasses();aiRenderClassSelect();aiLog('Đã tạo lớp ảnh: '+name)}
+async function aiSaveVisionBlob(blob,classId,source='upload'){if(!classId)throw new Error('Chọn lớp trước khi thêm ảnh');await aiPut('visionSamples',{id:aiUid('vs'),classId,blob,source,created:Date.now()});await aiRenderClasses();aiLog('Đã thêm ảnh mẫu vào '+(aiConfig.classes.find(c=>c.id===classId)?.name||classId))}
+async function aiCaptureVision(){if(!aiCamera||!$('aiVideo').videoWidth)throw new Error('Hãy bật camera trước');const c=document.createElement('canvas');c.width=$('aiVideo').videoWidth;c.height=$('aiVideo').videoHeight;c.getContext('2d').drawImage($('aiVideo'),0,0);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));await aiSaveVisionBlob(blob,$('aiClassSelect').value,'camera')}
+async function aiUploadVision(files){const id=$('aiClassSelect').value;if(!id)throw new Error('Tạo và chọn lớp trước');for(const f of files){if(!f.type.startsWith('image/'))continue;await aiSaveVisionBlob(f,id,'upload')} }
+async function aiTrainVision(){const all=await aiGetAll('visionSamples');if(aiConfig.classes.length<2)throw new Error('Cần ít nhất 2 lớp hình ảnh');for(const cl of aiConfig.classes){const n=all.filter(s=>s.classId===cl.id).length;if(n<2)throw new Error(`Lớp “${cl.name}” cần ít nhất 2 ảnh; nên có 10–20 ảnh đa dạng.`)}aiSetStatus('aiVisionTrainStatus','Đang trích xuất đặc trưng ảnh…');const samples=[];for(let i=0;i<all.length;i++){const s=all[i];try{const features=await aiBlobFeatures(s.blob);const cl=aiConfig.classes.find(c=>c.id===s.classId);if(cl)samples.push({classId:s.classId,name:cl.name,features:Array.from(features)})}catch(e){console.warn(e)}}if(samples.length<4)throw new Error('Không đủ ảnh hợp lệ để training');const by={};samples.forEach(s=>(by[s.classId]??=[]).push(s));const train=[],test=[];Object.values(by).forEach(arr=>{const a=[...arr].sort(()=>Math.random()-.5);if(a.length>=5){const n=Math.max(1,Math.floor(a.length*.2));test.push(...a.slice(0,n));train.push(...a.slice(n))}else train.push(...a)});let correct=0,total=0;for(const t of test){const p=aiPredictVision(t.features,{samples:train});if(p){total++;if(p.id===t.classId)correct++}}aiVisionModel={id:'vision',type:'vision',name:'Image Classifier',updated:Date.now(),classes:aiConfig.classes.map(c=>({id:c.id,name:c.name})),samples:train,accuracy:total?correct/total:null,testCount:total,method:'feature-knn-v1'};await aiPut('models',aiVisionModel);aiSetStatus('aiVisionTrainStatus',`Training xong: ${train.length} ảnh mẫu · ${total?`kiểm tra ${(correct/total*100).toFixed(1)}% (${total} ảnh)`:'chưa đủ dữ liệu test độc lập'}`);aiLog('Đã training Image Classifier');await aiRenderModels()}
+
+/* ---------- Camera + MediaPipe built-in vision ---------- */
+async function aiStartCamera(){if(!navigator.mediaDevices?.getUserMedia)throw new Error('Trình duyệt không hỗ trợ camera hoặc trang chưa chạy HTTPS/localhost');if(aiCamera)return;aiCamera=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:640},height:{ideal:480}},audio:false});const v=$('aiVideo');v.srcObject=aiCamera;v.parentElement.classList.add('live');await v.play();aiSetStatus('aiVisionStatus','Camera đang hoạt động');aiVisionLoop()}
+function aiStopCamera(){if(aiVisionTimer)clearTimeout(aiVisionTimer);aiVisionTimer=0;if(aiCamera)aiCamera.getTracks().forEach(t=>t.stop());aiCamera=null;$('aiVideo').srcObject=null;$('aiVideo').parentElement.classList.remove('live');aiSetStatus('aiVisionStatus','Camera đã tắt');}
+async function aiLoadMediaPipe(){if(aiMp)return aiMp;let mod=null;try{mod=await import('./vendor/mediapipe/vision_bundle.mjs')}catch(localErr){try{mod=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs')}catch(remoteErr){throw new Error('Chưa có MediaPipe. Hãy tải tài nguyên AI trong Models khi có Internet hoặc cài vendor/mediapipe theo hướng dẫn.')}}aiMp=mod;return mod}
+async function aiEnsureHand(){if(aiHandTask)return;const m=await aiLoadMediaPipe();let wasm='./vendor/mediapipe/wasm';let model='./vendor/mediapipe/hand_landmarker.task';try{const r=await fetch(model,{method:'HEAD'});if(!r.ok)throw 0}catch(_){wasm='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'}const files=await m.FilesetResolver.forVisionTasks(wasm);try{aiHandTask=await m.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2})}catch(_){aiHandTask=await m.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2})}}
+async function aiEnsureFace(){if(aiFaceTask)return;const m=await aiLoadMediaPipe();let wasm='./vendor/mediapipe/wasm';let model='./vendor/mediapipe/face_landmarker.task';try{const r=await fetch(model,{method:'HEAD'});if(!r.ok)throw 0}catch(_){wasm='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';model='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'}const files=await m.FilesetResolver.forVisionTasks(wasm);try{aiFaceTask=await m.FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numFaces:2,outputFaceBlendshapes:true})}catch(_){aiFaceTask=await m.FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numFaces:2,outputFaceBlendshapes:true})}}
+function aiBrightness(video){const c=document.createElement('canvas');c.width=32;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(video,0,0,32,24);const d=x.getImageData(0,0,32,24).data;let sum=0;for(let i=0;i<d.length;i+=4)sum+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;return sum/(d.length/4)*100}
+function aiHandGesture(lm){const tips=[8,12,16,20],pips=[6,10,14,18];let n=0;for(let i=0;i<4;i++)if(lm[tips[i]].y<lm[pips[i]].y)n++;const thumb=Math.abs(lm[4].x-lm[2].x)>.08;if(n>=4&&thumb)return'Open_Palm';if(n<=1&&!thumb)return'Closed_Fist';if(n===1&&lm[8].y<lm[6].y)return'Pointing_Up';return'Other'}
+async function aiVisionLoop(){if(!aiCamera||aiVisionBusy)return;aiVisionBusy=true;try{const v=$('aiVideo'),now=performance.now();if(aiVisionOptions.brightness){const b=aiBrightness(v);$('aiBrightnessValue').textContent=b.toFixed(1)+'%';aiActiveTransition('vision_brightness_dark',b<35,'dark',Math.max(0,1-b/100));aiActiveTransition('vision_brightness_bright',b>65,'bright',Math.max(0,b/100))}
+ if(aiVisionOptions.classifier&&aiVisionModel&&v.videoWidth){const c=document.createElement('canvas');c.width=16;c.height=16;c.getContext('2d').drawImage(v,0,0,16,16);const p=aiPredictVision(aiCanvasFeatures(c));if(p&&p.confidence>=aiConfig.visionThreshold){$('aiVisionPrediction').textContent=`${p.name} · ${(p.confidence*100).toFixed(0)}%`;aiVisionModel.classes.forEach(c=>{if(c.id!==p.id)aiLastStates['vision_class_'+c.id]=null});aiTransition('vision_class_'+p.id,p.name,p.confidence)}else $('aiVisionPrediction').textContent='Chưa chắc chắn'}
+ if(aiVisionOptions.hand){if(!aiHandTask)await aiEnsureHand();const r=aiHandTask.detectForVideo(v,now);const g=r.landmarks?.map(aiHandGesture)||[];$('aiHandValue').textContent=g.length?g.join(', '):'Không phát hiện';['Open_Palm','Closed_Fist','Pointing_Up'].forEach(x=>aiActiveTransition('vision_hand_'+x,g.includes(x),x,0.8))}
+ if(aiVisionOptions.face){if(!aiFaceTask)await aiEnsureFace();const r=aiFaceTask.detectForVideo(v,now),f=r.faceBlendshapes?.[0]?.categories||[];const get=n=>f.find(x=>x.categoryName===n)?.score||0;const left=get('eyeBlinkLeft'),right=get('eyeBlinkRight'),mouth=get('jawOpen');$('aiFaceValue').textContent=r.faceLandmarks?.length?`Mắt trái ${(left*100).toFixed(0)}% · mắt phải ${(right*100).toFixed(0)}% · miệng ${(mouth*100).toFixed(0)}%`:'Không phát hiện khuôn mặt';aiActiveTransition('vision_eye_left_closed',left>.55,'closed',left);aiActiveTransition('vision_eye_left_open',left<=.55,'open',1-left);aiActiveTransition('vision_eye_right_closed',right>.55,'closed',right);aiActiveTransition('vision_eye_right_open',right<=.55,'open',1-right);aiActiveTransition('vision_mouth_open',mouth>.55,'open',mouth);aiActiveTransition('vision_mouth_closed',mouth<=.55,'closed',1-mouth);aiActiveTransition('vision_face_detected',!!r.faceLandmarks?.length,'detected',1)}
+ }catch(e){aiSetStatus('aiVisionStatus',e.message,true);console.warn(e);if(aiVisionOptions.hand&&!aiHandTask){aiVisionOptions.hand=false;$('aiUseHand').checked=false}if(aiVisionOptions.face&&!aiFaceTask){aiVisionOptions.face=false;$('aiUseFace').checked=false}}finally{aiVisionBusy=false;if(aiCamera)aiVisionTimer=setTimeout(aiVisionLoop,160)}}
+function aiApplyVisionOptions(){aiVisionOptions={hand:$('aiUseHand').checked,face:$('aiUseFace').checked,brightness:$('aiUseBrightness').checked,classifier:$('aiUseClassifier').checked};if(aiVisionOptions.hand||aiVisionOptions.face||aiVisionOptions.brightness||aiVisionOptions.classifier){if(!aiCamera)aiStartCamera().catch(e=>aiSetStatus('aiVisionStatus',e.message,true));else aiVisionLoop()}else if(aiVisionTimer){clearTimeout(aiVisionTimer);aiVisionTimer=0}}
+
+/* ---------- Voice: fixed phrase acoustic templates ---------- */
+function aiResample(pcm,fromRate,toRate=16000){if(fromRate===toRate)return pcm;const n=Math.max(1,Math.floor(pcm.length*toRate/fromRate)),out=new Float32Array(n),step=fromRate/toRate;for(let i=0;i<n;i++){const pos=i*step,j=Math.floor(pos),f=pos-j;out[i]=(pcm[j]||0)*(1-f)+(pcm[Math.min(j+1,pcm.length-1)]||0)*f}return out}
+function aiGoertzel(frame,k){const n=frame.length,coef=2*Math.cos(2*Math.PI*k/n);let q0=0,q1=0,q2=0;for(let i=0;i<n;i++){q0=coef*q1-q2+frame[i];q2=q1;q1=q0}return Math.max(0,q1*q1+q2*q2-coef*q1*q2)}
+function aiVoiceFeatures(raw,rate){let source=raw;const win=Math.max(1,Math.floor(rate*.02));let first=-1,last=-1;for(let p=0;p<raw.length;p+=win){let e=0,n=Math.min(win,raw.length-p);for(let j=0;j<n;j++)e+=raw[p+j]*raw[p+j];if(Math.sqrt(e/n)>.012){if(first<0)first=p;last=Math.min(raw.length,p+n)}}if(first>=0&&last>first){const pad=Math.floor(rate*.08);source=raw.slice(Math.max(0,first-pad),Math.min(raw.length,last+pad))}const pcm=aiResample(source,rate,16000),frames=24,N=512,features=[];const duration=pcm.length/16000;for(let f=0;f<frames;f++){const center=Math.floor((f+.5)/frames*pcm.length),start=center-N/2,frame=new Float32Array(N);let rms=0;for(let j=0;j<N;j++){const ix=Math.max(0,Math.min(pcm.length-1,start+j));const w=.5-.5*Math.cos(2*Math.PI*j/(N-1));frame[j]=(pcm[ix]||0)*w;rms+=frame[j]*frame[j]}rms=Math.sqrt(rms/N);const bands=[];for(let b=0;b<16;b++){const k=Math.max(2,Math.min(180,Math.round(2*Math.pow(180/2,b/15))));bands.push(Math.log(1+aiGoertzel(frame,k)/N))}const mean=bands.reduce((a,b)=>a+b,0)/bands.length,sd=Math.sqrt(bands.reduce((a,b)=>a+(b-mean)**2,0)/bands.length)||1;bands.forEach(x=>features.push((x-mean)/sd));features.push(Math.log(rms+1e-5))}return features}
+async function aiDecodeVoice(blob){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Trình duyệt không hỗ trợ Web Audio');const ctx=new C();try{const buf=await ctx.decodeAudioData(await blob.arrayBuffer());const data=buf.getChannelData(0);return aiVoiceFeatures(data,buf.sampleRate)}finally{await ctx.close()}}
+async function aiRenderCommands(){const samples=await aiGetAll('voiceSamples'),box=$('aiCommandList');box.innerHTML='';aiConfig.commands.forEach(cmd=>{const count=samples.filter(s=>s.commandId===cmd.id).length;const row=document.createElement('div');row.className='ai-class-row';const name=document.createElement('b');name.textContent=cmd.name;const meta=document.createElement('span');meta.textContent=`${count} mẫu · ${cmd.id}`;const del=document.createElement('button');del.className='ai-mini danger';del.textContent=cmd.reserved?'Mặc định':'Xóa';del.disabled=!!cmd.reserved;del.onclick=async()=>{if(!confirm('Xóa lệnh và các mẫu thu âm?'))return;for(const s of samples.filter(s=>s.commandId===cmd.id))await aiDelete('voiceSamples',s.id);aiConfig.commands=aiConfig.commands.filter(x=>x.id!==cmd.id);await aiSaveConfig();await aiRenderCommands();aiRenderCommandSelect()};row.append(name,meta,del);box.append(row)});if(!aiConfig.commands.length)box.textContent='Chưa có lệnh giọng nói.'}
+function aiRenderCommandSelect(){const s=$('aiCommandSelect');s.innerHTML='';aiConfig.commands.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;s.append(o)})}
+async function aiAddCommand(){const name=$('aiCommandName').value.trim();if(!name)return aiSetStatus('aiVoiceStatus','Nhập tên lệnh trước.',true);if(aiConfig.commands.some(c=>c.name.toLowerCase()===name.toLowerCase()))return aiSetStatus('aiVoiceStatus','Tên lệnh đã tồn tại.',true);const c={id:'voice_'+aiSlug(name)+'_'+Math.random().toString(36).slice(2,5),name,language:$('aiCommandLang').value};aiConfig.commands.push(c);$('aiCommandName').value='';await aiSaveConfig();await aiRenderCommands();aiRenderCommandSelect();aiLog('Đã tạo lệnh giọng nói: '+name)}
+async function aiRecordVoice(){const id=$('aiCommandSelect').value;if(!id)throw new Error('Chọn lệnh trước khi thu âm');if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Trình duyệt không hỗ trợ ghi âm hoặc trang chưa chạy HTTPS/localhost');aiRecordStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});let mime='';for(const t of ['audio/webm;codecs=opus','audio/webm','audio/mp4'])if(MediaRecorder.isTypeSupported(t)){mime=t;break}const rec=new MediaRecorder(aiRecordStream,mime?{mimeType:mime}:undefined),chunks=[];aiSetStatus('aiVoiceStatus','Đang thu âm 2,5 giây… hãy đọc lệnh rõ ràng');rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};rec.onerror=()=>aiSetStatus('aiVoiceStatus','Lỗi ghi âm',true);rec.onstop=async()=>{try{const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});await aiDecodeVoice(blob);await aiPut('voiceSamples',{id:aiUid('as'),commandId:id,language:$('aiCommandLang').value,blob,created:Date.now()});aiSetStatus('aiVoiceStatus','Đã lưu mẫu thu âm');await aiRenderCommands();aiLog('Đã thu mẫu cho '+(aiConfig.commands.find(c=>c.id===id)?.name||id))}catch(e){aiSetStatus('aiVoiceStatus','Không giải mã được âm thanh: '+e.message,true)}finally{aiRecordStream?.getTracks().forEach(t=>t.stop());aiRecordStream=null}};rec.start();setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},2500)}
+function aiCosine(a,b){let dot=0,aa=0,bb=0;for(let i=0;i<a.length;i++){dot+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i]}return dot/(Math.sqrt(aa*bb)||1)}
+async function aiTrainVoice(){const all=await aiGetAll('voiceSamples');const groups={};for(const s of all)(groups[s.commandId]??=[]).push(s);const bg=aiConfig.commands.find(c=>c.id==='voice_background');if(!bg||(groups[bg.id]||[]).length<2)throw new Error('Hãy thu ít nhất 2 mẫu cho “Không có lệnh / Background” để giảm nhận diện nhầm.');const active=aiConfig.commands.filter(c=>(groups[c.id]||[]).length>=2);if(active.filter(c=>!c.reserved).length<1)throw new Error('Cần ít nhất 1 lệnh tự tạo có tối thiểu 2 mẫu thu âm. Nên thu 5–10 mẫu mỗi lệnh.');aiSetStatus('aiVoiceStatus','Đang phân tích các mẫu âm thanh…');const classes=[];for(const cmd of active){const feats=[];for(const s of groups[cmd.id]){try{feats.push(await aiDecodeVoice(s.blob))}catch(e){console.warn(e)}}if(feats.length>=2)classes.push({id:cmd.id,name:cmd.name,language:cmd.language||'vi',samples:feats})}if(classes.length<2)throw new Error('Không đủ mẫu âm thanh hợp lệ');aiVoiceModel={id:'voice',type:'voice',name:'Fixed Voice Commands',updated:Date.now(),classes,method:'acoustic-template-v1'};await aiPut('models',aiVoiceModel);aiSetStatus('aiVoiceStatus',`Training xong · ${classes.length} lệnh · ${classes.reduce((n,c)=>n+c.samples.length,0)} mẫu`);aiLog('Đã training Voice AI');await aiRenderModels()}
+function aiPredictVoice(features){if(!aiVoiceModel?.classes?.length)return null;const scores=aiVoiceModel.classes.map(c=>({id:c.id,name:c.name,score:c.samples.reduce((m,s)=>Math.max(m,aiCosine(features,s)),0)})).sort((a,b)=>b.score-a.score);const best=scores[0],next=scores[1]?.score||0;const confidence=Math.max(0,Math.min(1,(best.score-next+.12)/.28));return {...best,confidence,similarity:best.score}}
+async function aiStartVoice(){if(!aiVoiceModel)aiVoiceModel=await aiGet('models','voice');if(!aiVoiceModel)throw new Error('Chưa có Voice Model. Hãy thu mẫu và training trước.');const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Web Audio không được hỗ trợ');aiVoiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});aiVoiceContext=new C();await aiVoiceContext.resume();aiVoiceSource=aiVoiceContext.createMediaStreamSource(aiVoiceStream);aiVoiceProcessor=aiVoiceContext.createScriptProcessor(4096,1,1);aiVoiceRing=[];aiVoiceLastRun=0;aiVoiceBusy=false;aiVoiceCandidate='';aiVoiceCandidateCount=0;const max=Math.floor(aiVoiceContext.sampleRate*1.55);aiVoiceProcessor.onaudioprocess=e=>{const a=e.inputBuffer.getChannelData(0);e.outputBuffer.getChannelData(0).fill(0);for(let i=0;i<a.length;i++)aiVoiceRing.push(a[i]);if(aiVoiceRing.length>max)aiVoiceRing.splice(0,aiVoiceRing.length-max);const now=Date.now();if(aiVoiceRing.length>=max&&now-aiVoiceLastRun>650&&!aiVoiceBusy){aiVoiceLastRun=now;aiVoiceBusy=true;const data=Float32Array.from(aiVoiceRing);const rate=aiVoiceContext.sampleRate;Promise.resolve().then(()=>{const p=aiPredictVoice(aiVoiceFeatures(data,rate));if(!p||p.confidence<aiConfig.voiceThreshold||p.id==='voice_background'){aiVoiceCandidate='';aiVoiceCandidateCount=0;aiVoiceLatchedId='';$('aiVoicePrediction').textContent=p?.id==='voice_background'?'Background / Không có lệnh':'Không khớp lệnh đã học';return}if(aiVoiceCandidate===p.id)aiVoiceCandidateCount++;else{aiVoiceCandidate=p.id;aiVoiceCandidateCount=1}$('aiVoicePrediction').textContent=`${p.name} · ${(p.confidence*100).toFixed(0)}% · ${aiVoiceCandidateCount}/2`;if(aiVoiceCandidateCount>=2&&now-aiVoiceLastFire>2200&&aiVoiceLatchedId!==p.id){aiVoiceLastFire=now;aiVoiceLatchedId=p.id;aiEmitEvent(p.id,p.name,p.confidence);aiVoiceCandidateCount=0}}).catch(err=>console.warn(err)).finally(()=>aiVoiceBusy=false)}};aiVoiceSource.connect(aiVoiceProcessor);aiVoiceProcessor.connect(aiVoiceContext.destination);aiSetStatus('aiVoiceStatus','Đang nghe offline…')}
+async function aiStopVoice(){try{aiVoiceProcessor?.disconnect();aiVoiceSource?.disconnect();aiVoiceStream?.getTracks().forEach(t=>t.stop());if(aiVoiceContext)await aiVoiceContext.close()}catch(e){}aiVoiceProcessor=aiVoiceSource=aiVoiceStream=aiVoiceContext=null;aiSetStatus('aiVoiceStatus','Đã dừng micro')}
+
+/* ---------- Model management + offline assets ---------- */
+async function aiRenderModels(){const box=$('aiModelList');if(!box)return;box.innerHTML='';const models=await aiGetAll('models');if(!models.length){box.textContent='Chưa có model nào được training.';return}models.forEach(m=>{const r=document.createElement('div');r.className='ai-model-row';const t=document.createElement('b');t.textContent=m.name;const meta=document.createElement('span');meta.textContent=`${m.type.toUpperCase()} · ${new Date(m.updated).toLocaleString()}`;const del=document.createElement('button');del.className='ai-mini danger';del.textContent='Xóa';del.onclick=async()=>{if(!confirm('Xóa model '+m.name+'?'))return;await aiDelete('models',m.id);if(m.id==='vision')aiVisionModel=null;if(m.id==='voice')aiVoiceModel=null;aiRenderModels()};r.append(t,meta,del);box.append(r)})}
+async function aiExportModels(){const models=await aiGetAll('models');if(!models.length)throw new Error('Chưa có model để xuất');const out={format:'DATROBO-AI-MODELS',version:1,exportedAt:new Date().toISOString(),models:models.map(m=>({...m,samples:m.samples?.map(s=>({...s,features:Array.from(s.features||[])})),classes:m.classes?.map(c=>({...c,samples:c.samples?.map(v=>Array.from(v))}))}))};const blob=new Blob([JSON.stringify(out)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='datrobo-ai-models.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function aiImportModels(file){const d=JSON.parse(await file.text());if(d.format!=='DATROBO-AI-MODELS'||!Array.isArray(d.models))throw new Error('File model DAT ROBO không hợp lệ');for(const m of d.models){if(!['vision','voice'].includes(m.type))continue;if(m.type==='vision')m.samples=(m.samples||[]).map(s=>({...s,features:Array.from(s.features||[])}));if(m.type==='voice')m.classes=(m.classes||[]).map(c=>({...c,samples:(c.samples||[]).map(v=>Array.from(v))}));await aiPut('models',m)}aiVisionModel=await aiGet('models','vision');aiVoiceModel=await aiGet('models','voice');await aiRenderModels();aiSetStatus('aiDbStatus','Đã nhập model cục bộ')}
+const AI_OFFLINE_ASSETS=[
+ 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs',
+ 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_internal.js',
+ 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_internal.wasm',
+ 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_nosimd_internal.js',
+ 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_nosimd_internal.wasm',
+ 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+ 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
+];
+async function aiCacheOfflineAssets(){if(!('caches'in window))throw new Error('Cache Storage không được hỗ trợ');aiSetStatus('aiDbStatus','Đang tải tài nguyên MediaPipe…');const cache=await caches.open('datrobo-ai-assets-v1');let ok=0,failed=[];for(const url of AI_OFFLINE_ASSETS){try{const r=await fetch(url,{mode:'cors'});if(!r.ok)throw new Error('HTTP '+r.status);await cache.put(url,r.clone());ok++;aiSetStatus('aiDbStatus',`Đã tải ${ok}/${AI_OFFLINE_ASSETS.length} tài nguyên…`)}catch(e){failed.push(url+' — '+e.message)}}if(failed.length)throw new Error(`Đã cache ${ok}/${AI_OFFLINE_ASSETS.length}. Một số tài nguyên lỗi: ${failed.join('; ')}`);aiSetStatus('aiDbStatus','Đã cache tài nguyên MediaPipe. Hãy tải lại trang khi Service Worker đã kiểm soát trang.');aiLog('Đã cache tài nguyên AI cho offline')}
+
+/* ---------- UI wiring ---------- */
+function aiSwitchTab(tab){document.querySelectorAll('.ai-subtab').forEach(b=>b.classList.toggle('active',b.dataset.aiTab===tab));document.querySelectorAll('.ai-page').forEach(p=>p.classList.toggle('active',p.id==='aiPage'+tab[0].toUpperCase()+tab.slice(1)));if(tab==='models')aiRenderModels()}
+document.querySelectorAll('.ai-subtab').forEach(b=>b.addEventListener('click',()=>aiSwitchTab(b.dataset.aiTab)));
+$('aiAddClass').onclick=()=>aiAddClass().catch(e=>aiSetStatus('aiVisionTrainStatus',e.message,true));$('aiAddCommand').onclick=()=>aiAddCommand().catch(e=>aiSetStatus('aiVoiceStatus',e.message,true));
+$('aiCaptureSample').onclick=()=>aiCaptureVision().catch(e=>aiSetStatus('aiVisionTrainStatus',e.message,true));$('aiImageFiles').onchange=e=>aiUploadVision([...e.target.files]).catch(err=>aiSetStatus('aiVisionTrainStatus',err.message,true)).finally(()=>e.target.value='');
+$('aiTrainVision').onclick=()=>aiTrainVision().catch(e=>aiSetStatus('aiVisionTrainStatus',e.message,true));$('aiTrainVoice').onclick=()=>aiTrainVoice().catch(e=>aiSetStatus('aiVoiceStatus',e.message,true));
+$('aiCameraStart').onclick=()=>aiStartCamera().catch(e=>aiSetStatus('aiVisionStatus',e.message,true));$('aiCameraStop').onclick=aiStopCamera;
+['aiUseHand','aiUseFace','aiUseBrightness','aiUseClassifier'].forEach(id=>$(id).onchange=aiApplyVisionOptions);
+$('aiCommandSelect').onchange=()=>{const c=aiConfig.commands.find(x=>x.id===$('aiCommandSelect').value);if(c?.language)$('aiCommandLang').value=c.language};$('aiRecordSample').onclick=()=>aiRecordVoice().catch(e=>aiSetStatus('aiVoiceStatus',e.message,true));$('aiVoiceStart').onclick=()=>aiStartVoice().catch(e=>aiSetStatus('aiVoiceStatus',e.message,true));$('aiVoiceStop').onclick=()=>aiStopVoice();
+$('aiVoiceThreshold').oninput=e=>{aiConfig.voiceThreshold=+e.target.value/100;$('aiVoiceThresholdVal').textContent=e.target.value+'%';aiSaveConfig().catch(()=>{})};
+$('aiBridgeToggle').onchange=()=>{if($('aiBridgeToggle').checked&&via!=='ble'){aiSetStatus('aiBridgeStatus','Kết nối ESP32 bằng BLE trước khi gửi sự kiện.',true)}else aiSetStatus('aiBridgeStatus',$('aiBridgeToggle').checked?'Đã bật chuyển sự kiện qua BLE':'Chỉ hiển thị sự kiện trong AI Studio')};
+$('aiBleConnect').onclick=()=>$('bBle').click();$('aiRefreshModels').onclick=()=>aiRenderModels().catch(e=>aiSetStatus('aiDbStatus',e.message,true));$('aiExportModels').onclick=()=>aiExportModels().catch(e=>aiSetStatus('aiDbStatus',e.message,true));$('aiImportFile').onchange=e=>{if(e.target.files[0])aiImportModels(e.target.files[0]).catch(err=>aiSetStatus('aiDbStatus',err.message,true)).finally(()=>e.target.value='')};$('aiCacheAssets').onclick=()=>aiCacheOfflineAssets().catch(e=>aiSetStatus('aiDbStatus',e.message,true));
+$('aiCopyIds').onclick=()=>{const ids=[...aiConfig.classes.map(c=>`vision_class_${c.id}`),...aiConfig.commands.map(c=>c.id),'vision_hand_Open_Palm','vision_hand_Closed_Fist','vision_eye_left_closed','vision_eye_left_open','vision_eye_right_closed','vision_eye_right_open','vision_mouth_open','vision_mouth_closed','vision_brightness_dark','vision_brightness_bright'];const s=[...new Set(ids)].join('\n');navigator.clipboard?.writeText(s).then(()=>aiSetStatus('aiDbStatus','Đã copy danh sách Event ID')).catch(()=>aiSetStatus('aiDbStatus',s))};
+async function aiInit(){try{await aiOpenDB();await aiLoadConfig();aiVisionModel=await aiGet('models','vision');aiVoiceModel=await aiGet('models','voice');await aiRenderClasses();aiRenderClassSelect();await aiRenderCommands();aiRenderCommandSelect();await aiRenderModels();$('aiVoiceThreshold').value=Math.round(aiConfig.voiceThreshold*100);$('aiVoiceThresholdVal').textContent=Math.round(aiConfig.voiceThreshold*100)+'%';aiSetStatus('aiDbStatus','IndexedDB sẵn sàng · dữ liệu lưu trên thiết bị');}catch(e){aiSetStatus('aiDbStatus',e.message,true)}}
+$('aiVisionTabHint').textContent='Image Classification là bộ phân loại đặc trưng ảnh nhẹ chạy offline; không thay thế mô hình deep-learning nhận diện vật thể tổng quát.';
+window.addEventListener('pagehide',()=>{try{aiStopCamera();aiStopVoice()}catch(e){}});
+aiInit();
 
 applyLibs();renderDash();renderIot();masShow();restoreAuto();updateHistoryButtons();
 </script>
