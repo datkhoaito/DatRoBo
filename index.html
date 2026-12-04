@@ -38,10 +38,11 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 #cats button{display:block;width:100%;margin-bottom:5px;padding:10px 12px;border-radius:6px;color:#fff;font-weight:700;text-align:left;text-transform:uppercase;font-size:13px}
 #cats button.sel{outline:3px solid #0f172a55}
 #blk{min-width:0;min-height:0;position:relative}.blocklyToolboxDiv{display:none!important}
-/* Giữ lại các điều khiển Blockly, thu gọn vừa đủ để không che workspace. */
-.blocklyZoom,.blocklyTrash{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important}
-.blocklyZoom image,.blocklyTrash image{width:28px!important;height:28px!important}
-.blocklyScrollbar,.blocklyScrollbarHorizontal,.blocklyScrollbarVertical{display:none!important;visibility:hidden!important}
+/* Giữ nguyên vị trí SVG do Blockly tính toán; chỉ thu nhỏ biểu tượng điều khiển. */
+.blocklyZoom,.blocklyTrash{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.blocklyZoom image,.blocklyTrash image{width:24px!important;height:24px!important}
+.blocklyScrollbar,.blocklyScrollbarHorizontal,.blocklyScrollbarVertical,
+.blocklyScrollbarBackground,.blocklyScrollbarHandle{display:none!important;visibility:hidden!important}
 .blocklyFlyout{font-size:12px}
 #fab{position:absolute;right:20px;bottom:20px;display:flex;flex-direction:column;gap:12px;z-index:6}
 #fab button{width:46px;height:46px;border-radius:50%;color:#fff;font-size:18px;box-shadow:0 2px 6px #0004}
@@ -498,36 +499,39 @@ let TOOLBOX=tbx();
 function requestLandscape(){try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
 addEventListener('pointerdown',requestLandscape,{once:true,passive:true});
 const ws=Blockly.inject('blk',{toolbox:TOOLBOX,theme:THEME,renderer:'zelos',media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',
- grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
+ grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},move:{scrollbars:false,drag:true,wheel:true},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
 cur=ws;
-// Xoá block khi kéo thả trực tiếp lên cột danh mục bên trái.
-// Dùng tọa độ ngón tay/chuột lúc pointer-up (không dùng tâm block vì block
-// thường vẫn nằm trong vùng Blockly dù con trỏ đã ở trên toolbox).
-let deleteDragId=null;
-let deletePointer=null;
+// Xoá block khi kéo thả từ workspace về cột danh mục bên trái.
+// Blockly đặt ID của block trên thuộc tính `id` của SVG group `.blocklyDraggable`.
+let pendingBlockDrop=null;
 document.addEventListener('pointerdown',e=>{
  const node=e.target&&e.target.closest?e.target.closest('.blocklyDraggable'):null;
- if(!node){deleteDragId=null;deletePointer=null;return;}
- deleteDragId=node.getAttribute('data-id')||node.dataset?.id||null;
- deletePointer={x:e.clientX,y:e.clientY};
+ if(!node){pendingBlockDrop=null;return;}
+ const id=node.getAttribute('data-id')||node.id||node.dataset?.id||null;
+ pendingBlockDrop=id?{id,x:e.clientX,y:e.clientY,moved:false}:null;
 },true);
 document.addEventListener('pointermove',e=>{
- if(deleteDragId)deletePointer={x:e.clientX,y:e.clientY};
+ if(!pendingBlockDrop)return;
+ if(Math.hypot(e.clientX-pendingBlockDrop.x,e.clientY-pendingBlockDrop.y)>10)pendingBlockDrop.moved=true;
 },true);
 document.addEventListener('pointerup',e=>{
- const id=deleteDragId;
- const pt={x:e.clientX,y:e.clientY};
- deleteDragId=null;deletePointer=null;
- if(!id)return;
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  const b=ws.getBlockById(id);if(!b||b.isShadow())return;
-  const c=$('cats').getBoundingClientRect();
-  if(pt.x>=c.left&&pt.x<=c.right&&pt.y>=c.top&&pt.y<=c.bottom){
-   try{b.dispose(true);gen();saveAuto();}catch(err){console.warn('Không thể xoá block:',err)}
-  }
- }));
+ const drag=pendingBlockDrop;
+ pendingBlockDrop=null;
+ if(!drag||!drag.moved)return;
+ const p={x:e.clientX,y:e.clientY};
+ requestAnimationFrame(()=>{
+  const area=$('cats').getBoundingClientRect();
+  if(p.x<area.left||p.x>area.right||p.y<area.top||p.y>area.bottom)return;
+  const block=ws.getBlockById(drag.id);
+  if(!block||block.isShadow())return;
+  try{
+   block.dispose(true);
+   gen();
+   saveAuto();
+  }catch(err){console.warn('Không thể xoá block:',err)}
+ });
 },true);
-document.addEventListener('pointercancel',()=>{deleteDragId=null;deletePointer=null},true);
+document.addEventListener('pointercancel',()=>{pendingBlockDrop=null},true);
 if(matchMedia('(max-width: 1024px)').matches){try{ws.setScale(0.78)}catch(e){}}
 addEventListener('resize',()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed)}catch(e){} });
 if(matchMedia('(max-width: 1024px)').matches && screen.orientation && screen.orientation.lock){screen.orientation.lock('landscape').catch(()=>{});}
@@ -935,10 +939,10 @@ const runCode=(code,save)=>raw(code,save);
 const waitLine=(re,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>{LH=null;no(new Error('Thiết bị không phản hồi'))},ms);LH=l=>{const m=l.trim().match(re);if(m){clearTimeout(t);LH=null;ok(m)}}});
 async function bleDump(){try{dbg('GATT '+(bleDev.gatt.connected?'đang kết nối':'ĐÃ NGẮT')+', tên='+bleDev.name);for(const sv of await bleDev.gatt.getPrimaryServices()){dbg(' service '+sv.uuid);for(const c of await sv.getCharacteristics()){const p=c.properties;dbg('   '+c.uuid+' ['+['read','write','writeWithoutResponse','notify'].filter(k=>p[k]).join(',')+']')}}}catch(e){dbg('dump lỗi: '+e.message)}}
 async function usbDiag(){
- showCon();if(via!=='usb')throw new Error('Cần kết nối USB để chẩn đoán thiết bị');
+ if(via!=='usb')throw new Error('Cần kết nối USB để chẩn đoán thiết bị');
  await raw("import os\nprint('[DEV]',os.uname())\nprint('[DEV] files',os.listdir())\nfor n in ('boot.py','main.py','app.py','ble_repl.py'):\n try:\n  t=open(n).read()\n  print('[DEV]',n,len(t),repr(t[:60]),'| loader moi' if 'beat = time' in t else '')\n except OSError:\n  print('[DEV]',n,'khong co')\nif 'main.py' in os.listdir():\n print('[DEV] boot.py day du:',repr(open('boot.py').read()) if 'boot.py' in os.listdir() else '-')\nimport bluetooth\nprint('[DEV] ble active:',bluetooth.BLE().active())",false)}
 async function bleDiag(){
- showCon();if(via!=='ble')throw new Error('Hãy bấm nút BLE kết nối trước rồi chẩn đoán');
+ if(via!=='ble')throw new Error('Hãy bấm nút BLE kết nối trước rồi chẩn đoán');
  const L=m=>log('[BLE] '+m+'\n');
  L('Thiết bị: '+(bleDev.name||'?')+' - GATT '+(bleDev.gatt.connected?'đang kết nối':'ĐÃ NGẮT')+' - gói ghi '+bleChunk+' byte');
  for(const sv of await bleDev.gatt.getPrimaryServices()){L('Service '+sv.uuid);
@@ -960,6 +964,7 @@ $('conh').onpointerdown=e=>{e.preventDefault();const h=$('conh'),y0=e.clientY,h0
  h.onpointermove=m=>{$('conp').style.height=Math.max(90,Math.min(innerHeight*.75,h0+y0-m.clientY))+'px';Blockly.svgResize(ws)};h.onpointerup=()=>{h.onpointermove=null}};
 const showCon=()=>{$('conp').classList.add('show');setTimeout(()=>Blockly.svgResize(ws),30)};
 const hideCon=()=>{$('conp').classList.remove('show');setTimeout(()=>Blockly.svgResize(ws),30)};
+$('conp').classList.remove('show');
 async function usbClose(){try{await usbReader.cancel()}catch(e){}await sleep(200);try{writer.releaseLock()}catch(e){}try{await usbPort.close()}catch(e){}via=null;status()}
 function openFw(){const d=document.createElement('div');
  d.innerHTML='<p style="margin:0 0 10px">Tải file firmware <b>.bin</b> tại micropython.org/download (chọn đúng dòng chip), rồi chọn file bên dưới.</p>';
@@ -969,7 +974,7 @@ function openFw(){const d=document.createElement('div');
  const pr=document.createElement('div');pr.className='pr';const bar=document.createElement('i');pr.appendChild(bar);
  const msg=document.createElement('div');msg.className='er';msg.style.color='#475569';d.append(c,f,l,pr,msg);
  modal('Nạp firmware MicroPython',d,()=>{if(!f.files[0]){msg.textContent='Hãy chọn file .bin';return false}
-  (async()=>{try{showCon();if(via==='usb')await usbClose();msg.style.color='#475569';msg.textContent='Chọn cổng COM của ESP32...';
+  (async()=>{try{if(via==='usb')await usbClose();msg.style.color='#475569';msg.textContent='Chọn cổng COM của ESP32...';
    const{ESPLoader,Transport}=await import('https://cdn.jsdelivr.net/npm/esptool-js@0.5.4/bundle.js');
    const tr=new Transport(await navigator.serial.requestPort(),true);
    const ld=new ESPLoader({transport:tr,baudrate:460800,romBaudrate:115200,terminal:{clean(){},writeLine:t=>log(t+'\n'),write:t=>log(t)}});
@@ -1001,7 +1006,7 @@ function ctxMenu(w,ev){showMenu([...EV[w.type].map(([k,t])=>[t,()=>openEd(w,k,t)
  ['Đổi tên',()=>askName('Đổi tên thành phần',w.label,v=>{w.label=v;renderDash()})],
  ['Xoá',()=>{W=W.filter(x=>x!==w);renderDash();gen()},'del']],ev.clientX,ev.clientY)}
 function openEd(w,k,t){$('edT').textContent=w.label+' - '+t;$('ed').style.display='block';
- if(!ed)ed=Blockly.inject('edW',{toolbox:TOOLBOX,theme:THEME,renderer:'zelos',media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
+ if(!ed)ed=Blockly.inject('edW',{toolbox:TOOLBOX,theme:THEME,renderer:'zelos',media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},move:{scrollbars:false,drag:true,wheel:true},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
  Blockly.svgResize(ed);ed.clear();const s=(w.code&&w.code[k])?w.code[k]:(DEFB[w.type]&&DEFB[w.type][k]&&W.find(x=>x.type===w.type)===w?DEFB[w.type][k]:null);if(s&&s.blocks)Blockly.serialization.workspaces.load(s,ed);
  cur=ed;edTarget=[w,k];layoutDash();setTimeout(()=>Blockly.svgResize(ed),30)}
 $('edOk').onclick=()=>{const[w,k]=edTarget;(w.code=w.code||{})[k]=ed.getAllBlocks(false).length?Blockly.serialization.workspaces.save(ed):{empty:1};
@@ -1081,7 +1086,12 @@ function mode(m){M=m;$('top').classList.toggle('top-compact',m==='d'||m==='i');d
  ['b','p','d','i'].forEach(k=>$('m'+k.toUpperCase()).classList.toggle('on',k===m));
  Blockly.hideChaff();   /* đóng hộp chọn, menu, flyout nằm ngoài vùng Blockly */
  ws.getInjectionDiv().style.visibility=m==='b'?'visible':'hidden';
- if(m==='b'){const svg=ws.getParentSvg();if(svg){svg.querySelectorAll('.blocklyZoom,.blocklyTrash').forEach(el=>{el.style.display='';el.style.visibility='visible';el.style.opacity='1'});}}
+ if(m==='b'){
+  const svg=ws.getParentSvg();
+  if(svg)svg.querySelectorAll('.blocklyZoom,.blocklyTrash').forEach(el=>{
+   el.style.visibility='visible';el.style.opacity='1';el.style.pointerEvents='auto';
+  });
+ }
  if(m!=='b')ws.getToolbox().clearSelection();
  layoutDash();if(m==='b')setTimeout(()=>Blockly.svgResize(ws),30)}
 ['b','p','d','i'].forEach(k=>$('m'+k.toUpperCase()).onclick=()=>mode(k));
@@ -1147,8 +1157,8 @@ const wa=IW.filter(w=>w.type==='weather'&&w.src==='api');if(wa.length){wa.forEac
   if(!IC.mqttUrl)throw new Error('Chưa nhập địa chỉ MQTT WebSocket (⚙ → Cấu hình IoT)');
   mq=mqtt.connect(IC.mqttUrl,{username:IC.mqttUser||undefined,password:IC.mqttPass||undefined});
   mq.on('connect',()=>{$('st').textContent='MQTT đã kết nối';mt.forEach(w=>wkeys(w).forEach(k=>mq.subscribe(k)))});
-  mq.on('message',(t,m)=>iotIn('mqtt',t,m.toString()));mq.on('error',e=>log('[MQTT] '+e.message+'\n'))}catch(e){log('[Lỗi] '+e.message+'\n');showCon()}}
- if(fb.length){if(!IC.fbUrl){log('[Lỗi] Chưa nhập Firebase URL (⚙ → Cấu hình IoT)\n');showCon()}
+  mq.on('message',(t,m)=>iotIn('mqtt',t,m.toString()));mq.on('error',e=>log('[MQTT] '+e.message+'\n'))}catch(e){log('[Lỗi] '+e.message+'\n')}}
+ if(fb.length){if(!IC.fbUrl){log('[Lỗi] Chưa nhập Firebase URL (⚙ → Cấu hình IoT)\n')}
   else{const tick=()=>fb.forEach(w=>wkeys(w).forEach(k=>fetch(fbUrl(k)).then(r=>r.json()).then(v=>{if(v!==null)iotIn('fb',k,v)}).catch(e=>log('[Firebase] '+e.message+'\n'))));tick();poll=setInterval(tick,2000)}}}
 const fld=(t,el)=>{const l=document.createElement('label');l.style.cssText='display:block;margin-bottom:8px;font-size:13px';l.append(t,el);return l};
 const mkIn=(v,ph)=>{const i=document.createElement('input');i.className='fi';i.value=v==null?'':v;i.placeholder=ph||'';return i};
