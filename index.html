@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="DAT ROBO">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-*{box-sizing:border-box}html,body{height:100%;margin:0;font:14px system-ui,"Segoe UI",sans-serif;color:#1e293b;overflow:hidden}
+:root{--app-accent:#0ea5e9;--app-bg:#ffffff;--app-panel:#ffffff;--app-text:#1e293b;--app-font:14px}*{box-sizing:border-box}html,body{height:100%;margin:0;font:var(--app-font) system-ui,"Segoe UI",sans-serif;color:var(--app-text);overflow:hidden;background:var(--app-bg)}
 body{display:grid;grid-template-rows:56px minmax(0,1fr) auto 0}
 button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:brightness(.93)}
-#top{display:flex;align-items:center;gap:10px;padding:0 14px;justify-content:flex-start;border-bottom:1px solid #e2e8f0;background:#fff;position:relative}
+#top{display:flex;align-items:center;gap:10px;padding:0 14px;justify-content:flex-start;border-bottom:1px solid #e2e8f0;background:var(--app-panel);position:relative}
 #top h1{font-size:18px;margin:0 8px;color:#0f766e;white-space:nowrap}
 /* Header compact only in Control and Dashboard */
 #top.top-compact{justify-content:flex-start}
@@ -22,19 +22,19 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 #top.top-compact #name,
 #top.top-compact #bBle,
 #top.top-compact #bUsb{display:none!important}
-#top #bSet{order:6;margin-left:auto;flex:none}
-#top #bBle{order:4}
-#top #bUsb{order:5}
+#top #bUndo{order:5}#top #bRedo{order:6}#top #bFull{order:7}#top #bLang{order:8}#top #bSet{order:9;margin-left:auto;flex:none}
+#top #bBle{order:10}
+#top #bUsb{order:11}
 #top.top-compact #bSet{margin-left:auto}
 .ic{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;color:#64748b;font-size:17px;font-weight:700}
-.ic.on{background:#0ea5e9;color:#fff}
+.ic.on{background:var(--app-accent);color:#fff}
 #name{width:200px;height:40px;border:1px solid #cbd5e1;border-radius:20px;padding:0 14px;font:inherit}
 #runControls{display:flex;align-items:center;gap:8px}#runControls[hidden]{display:none!important}
 .pill{display:flex;background:#cbd5e1;border-radius:22px;padding:3px}.pill button{border-radius:20px;padding:8px 16px;background:none;color:#475569;font-weight:600}
 .pill button.on{background:#fff;color:#0284c7;box-shadow:0 1px 3px #0003}
 #main{display:grid;grid-template-columns:170px minmax(0,1fr) 0;min-width:0;min-height:0;position:relative}
 #main.side{grid-template-columns:170px 1fr 40%}
-#cats{padding:10px 8px;overflow:auto;box-shadow:2px 0 4px #0001;z-index:5;background:#fff}
+#cats{padding:10px 8px;overflow:auto;box-shadow:2px 0 4px #0001;z-index:5;background:var(--app-panel)}
 #cats button{display:block;width:100%;margin-bottom:5px;padding:10px 12px;border-radius:6px;color:#fff;font-weight:700;text-align:left;text-transform:uppercase;font-size:13px}
 #cats button.sel{outline:3px solid #0f172a55}
 #blk{min-width:0;min-height:0;position:relative}.blocklyToolboxDiv{display:none!important}
@@ -62,7 +62,7 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 #side{background:#0f172a;color:#e2e8f0;display:none;flex-direction:column;min-height:0}#main.side #side{display:flex}
 #pyv textarea,#con{flex:1;border:0;resize:none;background:#0f172a;color:#e2e8f0;padding:12px;font:13px/1.55 Consolas,monospace;outline:0;overflow:auto;white-space:pre-wrap;min-height:0}
 .bar{display:flex;gap:8px;align-items:center;padding:7px 10px;background:#1e293b;font-size:12px;flex-wrap:wrap}.bar button{background:#334155;color:#e2e8f0;border-radius:6px;padding:5px 9px}
-#dash{position:absolute;inset:0;background:#fff;display:none;z-index:8;overflow:hidden;touch-action:none}
+#dash{position:absolute;inset:0;background:var(--app-bg);display:none;z-index:8;overflow:hidden;touch-action:none}
 #dash.edit{background:#55575c}#dash.show{display:block}
 .w{position:absolute;background:#e2e8f0;border-radius:6px;padding:8px;overflow:hidden;resize:both;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;user-select:none;touch-action:none;box-shadow:0 1px 4px #0004}
 #dash.edit .w{background:#8b97a1;cursor:move}#dash.edit .w>*{pointer-events:none}
@@ -108,7 +108,7 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 #dash.edit,#iot.edit{background-image:linear-gradient(#ffffff1c 1px,transparent 1px),linear-gradient(90deg,#ffffff1c 1px,transparent 1px);background-size:20px 20px}
 .rz{position:absolute;right:2px;bottom:2px;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 52%,#475569 52% 60%,transparent 60% 72%,#475569 72% 80%,transparent 80%);touch-action:none}
 #dash.edit .w>.rz{pointer-events:auto}
-#iot{position:absolute;inset:0;background:#fff;display:none;z-index:8;overflow:hidden;touch-action:none}#iot.show{display:block}#iot.edit{background-color:#55575c}
+#iot{position:absolute;inset:0;background:var(--app-bg);display:none;z-index:8;overflow:hidden;touch-action:none}#iot.show{display:block}#iot.edit{background-color:#55575c}
 #iot.edit .w{background:#8b97a1;cursor:move}#iot.edit .w>*{pointer-events:none}
 #itop{position:absolute;right:12px;top:10px;z-index:9}
 #iadd{position:absolute;left:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:#0b57c9;color:#fff;font-size:28px;box-shadow:0 2px 6px #0006;z-index:9}
@@ -116,6 +116,7 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 #ipick button{width:88px;height:88px;background:#e2e8f0;border-radius:8px;padding:4px}#ipick button:hover{background:#bae6fd}
 footer{display:none!important;background:#e2e8f0;color:#475569;font-size:12px;display:flex;justify-content:space-between;align-items:center;padding:0 12px}#saveState{color:#0f766e;font-size:11px;white-space:nowrap}
 @supports(height:100dvh){body{height:100dvh}}
+body.app-dark{--app-bg:#0f172a;--app-panel:#1e293b;--app-text:#e2e8f0}body.app-dark #top,body.app-dark #cats{border-color:#334155}body.app-dark #top h1{color:#5eead4}body.app-dark .menu,body.app-dark .box{background:#1e293b;color:#e2e8f0}body.app-dark .menu div{border-color:#334155}body.app-dark .menu div:hover{background:#334155}body.app-dark .fi{background:#0f172a;color:#e2e8f0;border-color:#475569}body.app-dark #dash:not(.edit),body.app-dark #iot:not(.edit){background:#0f172a}body.app-fullscreen #top{padding-left:10px;padding-right:10px}
 #cats .advt{margin-top:12px}
 /* Mobile/tablet: landscape-first layout and usable widget picker */
 #rotateNotice{display:none}
@@ -180,7 +181,7 @@ footer{display:none!important;background:#e2e8f0;color:#475569;font-size:12px;di
 <div id="top"><h1>DAT ROBO</h1>
 <div class="pill"><button class="on" id="mB">Khối lệnh</button><button id="mP">Python</button><button id="mD">Điều khiển</button><button id="mI">Dashboard</button></div><div id="runControls"><button class="ic" id="bRun" style="background:#0ea5e9;color:#fff" title="Chạy tạm trên ESP32 (không ghi đè)">▶</button><button class="ic" id="bStop" style="background:#ef4444;color:#fff" title="Dừng chương trình">■</button></div>
 <input id="name" value="untitled"><button hidden class="ic" id="bDl">⤓</button><button hidden class="ic" id="bOpen">⤒</button>
-<button class="ic" id="bSet" title="Cài đặt">⚙</button><button class="ic" id="bBle" title="Kết nối BLE">ᛒ</button><button class="ic" id="bUsb" title="Kết nối USB" style="font-size:11px">USB</button>
+<button class="ic" id="bUndo" title="Hoàn tác" aria-label="Undo">↶</button><button class="ic" id="bRedo" title="Làm lại" aria-label="Redo">↷</button><button class="ic" id="bFull" title="Toàn màn hình" aria-label="Fullscreen">⛶</button><button class="ic" id="bLang" title="Tiếng Việt / English">VI</button><button class="ic" id="bSet" title="Cài đặt">⚙</button><button class="ic" id="bBle" title="Kết nối BLE">ᛒ</button><button class="ic" id="bUsb" title="Kết nối USB" style="font-size:11px">USB</button>
 <input type="file" id="fOpen" accept=".json" hidden></div>
 <div id="main"><div id="cats"></div>
 <div id="blk">
@@ -740,6 +741,7 @@ $('bSet').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();showMenu([
  ['Xuất mã Python (.py)',exportPython],
  ['Kho chương trình mẫu',openExamples],
  ['Hướng dẫn sử dụng',openTutorials],
+ ['Tùy chỉnh giao diện',openAppearanceSettings],
  ['Khôi phục bản autosave gần nhất',restoreAuto],
  ['Hiện / ẩn Console',()=>{$('conp').classList.contains('show')?hideCon():showCon()}],
  ['Đặt tên Bluetooth cho thiết bị',openBleName],
@@ -1285,7 +1287,80 @@ $('masT').onclick=()=>{MAS.on=!MAS.on;masShow()};
 mas.onpointerdown=ev=>{ev.preventDefault();mas.setPointerCapture(ev.pointerId);const ox=ev.clientX-MAS.x,oy=ev.clientY-MAS.y;mas.style.cursor='grabbing';
  mas.onpointermove=m=>{MAS.x=m.clientX-ox;MAS.y=m.clientY-oy;masPlace()};mas.onpointerup=()=>{mas.onpointermove=null;mas.style.cursor=''}};
 addEventListener('resize',masPlace);$('name').addEventListener('input',saveAuto);
-applyLibs();renderDash();renderIot();masShow();restoreAuto();
+
+/* ===== Tiện ích giao diện: Undo/Redo, toàn màn hình, theme, ngôn ngữ ===== */
+const UI_PREF_KEY='datrobo_ui_preferences';
+let uiPrefs={theme:'light',accent:'#0ea5e9',fontSize:14,language:'vi'};
+try{uiPrefs={...uiPrefs,...JSON.parse(localStorage.getItem(UI_PREF_KEY)||'{}')}}catch(e){}
+function saveUiPrefs(){try{localStorage.setItem(UI_PREF_KEY,JSON.stringify(uiPrefs))}catch(e){}}
+function applyUiPrefs(){
+ document.body.classList.toggle('app-dark',uiPrefs.theme==='dark');
+ document.documentElement.style.setProperty('--app-accent',uiPrefs.accent||'#0ea5e9');
+ document.documentElement.style.setProperty('--app-font',(uiPrefs.fontSize||14)+'px');
+ $('bLang').textContent=uiPrefs.language==='en'?'EN':'VI';
+ $('bLang').title=uiPrefs.language==='en'?'Switch to Vietnamese':'Chuyển sang English';
+}
+function updateHistoryButtons(){
+ const undo=$('bUndo'),redo=$('bRedo');
+ if(!undo||!redo)return;
+ try{
+  const canUndo=ws.undoStack_&&ws.undoStack_.length>0;
+  const canRedo=ws.redoStack_&&ws.redoStack_.length>0;
+  undo.disabled=!canUndo;redo.disabled=!canRedo;
+  undo.style.opacity=canUndo?'1':'.4';redo.style.opacity=canRedo?'1':'.4';
+ }catch(e){}
+}
+$('bUndo').onclick=()=>{try{ws.undo(false);updateHistoryButtons();gen()}catch(e){}};
+$('bRedo').onclick=()=>{try{ws.undo(true);updateHistoryButtons();gen()}catch(e){}};
+document.addEventListener('keydown',e=>{
+ const tag=(e.target&&e.target.tagName||'').toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&tag!=='input'&&tag!=='textarea'){
+  e.preventDefault();$('bUndo').click();
+ }else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))&&tag!=='input'&&tag!=='textarea'){
+  e.preventDefault();$('bRedo').click();
+ }
+});
+ws.addChangeListener(updateHistoryButtons);
+$('bFull').onclick=async()=>{
+ try{
+  if(!document.fullscreenElement){await document.documentElement.requestFullscreen();document.body.classList.add('app-fullscreen')}
+  else{await document.exitFullscreen();document.body.classList.remove('app-fullscreen')}
+  setTimeout(()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed)}catch(e){}},100);
+ }catch(e){log('[Toàn màn hình] Trình duyệt không hỗ trợ hoặc đã từ chối yêu cầu.\n')}
+};
+document.addEventListener('fullscreenchange',()=>{
+ $('bFull').textContent=document.fullscreenElement?'⤢':'⛶';
+ document.body.classList.toggle('app-fullscreen',!!document.fullscreenElement);
+ setTimeout(()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed)}catch(e){}},100);
+});
+function openAppearanceSettings(){
+ const d=document.createElement('div');
+ d.innerHTML='<label class="fi" style="display:block">Giao diện <select id="uiTheme" class="fi"><option value="light">Sáng</option><option value="dark">Tối</option></select></label>'
+ +'<label class="fi" style="display:block">Màu nhấn <input id="uiAccent" type="color" class="fi" style="height:42px;padding:4px"></label>'
+ +'<label class="fi" style="display:block">Cỡ chữ <select id="uiFont" class="fi"><option value="13">Nhỏ</option><option value="14">Mặc định</option><option value="15">Lớn</option><option value="16">Rất lớn</option></select></label>'
+ +'<p style="font-size:12px;color:#64748b;margin-bottom:0">Thiết lập được lưu trên trình duyệt này và không làm thay đổi project hoặc chương trình ESP32.</p>';
+ modal('Tùy chỉnh giao diện',d,()=>{
+  uiPrefs.theme=$('uiTheme').value;uiPrefs.accent=$('uiAccent').value;uiPrefs.fontSize=+$('uiFont').value;
+  saveUiPrefs();applyUiPrefs();
+ },'Áp dụng');
+ $('uiTheme').value=uiPrefs.theme;$('uiAccent').value=uiPrefs.accent;$('uiFont').value=String(uiPrefs.fontSize);
+}
+const UI_TEXT={
+ vi:{mB:'Khối lệnh',mP:'Python',mD:'Điều khiển',mI:'Dashboard',manual:'Sửa tay (ngừng tự cập nhật từ block)',edOk:'Xong',bClr:'Xoá'},
+ en:{mB:'Blocks',mP:'Python',mD:'Control',mI:'Dashboard',manual:'Manual edit (stop updating from blocks)',edOk:'Done',bClr:'Clear'}
+};
+function applyLanguage(){
+ const en=uiPrefs.language==='en',dict=UI_TEXT[en?'en':'vi'];
+ Object.entries(dict).forEach(([id,value])=>{const el=$(id);if(el){if(id==='manual')el.parentElement.lastChild.textContent=' '+value;else el.textContent=value}});
+ document.documentElement.lang=en?'en':'vi';
+ $('bLang').textContent=en?'EN':'VI';
+ $('bLang').title=en?'Switch to Vietnamese':'Chuyển sang English';
+}
+$('bLang').onclick=()=>{uiPrefs.language=uiPrefs.language==='vi'?'en':'vi';saveUiPrefs();applyLanguage()};
+$('bSet').addEventListener('click',()=>{});
+applyUiPrefs();applyLanguage();
+
+applyLibs();renderDash();renderIot();masShow();restoreAuto();updateHistoryButtons();
 </script>
 <script>
 // Đăng ký PWA; không can thiệp vào Blockly hoặc kết nối thiết bị.
