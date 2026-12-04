@@ -38,6 +38,19 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 #cats button{display:block;width:100%;margin-bottom:5px;padding:10px 12px;border-radius:6px;color:#fff;font-weight:700;text-align:left;text-transform:uppercase;font-size:13px}
 #cats button.sel{outline:3px solid #0f172a55}
 #blk{min-width:0;min-height:0;position:relative}.blocklyToolboxDiv{display:none!important}
+
+/* Gợi ý trực quan vùng xoá khi đang kéo block: chỉ hiện khi rê vào toolbox. */
+#dragDeleteHint{
+ position:fixed;display:none;align-items:center;justify-content:center;gap:8px;
+ padding:10px 14px;border:2px dashed #ef4444;border-radius:12px;
+ background:rgba(254,226,226,.78);color:#991b1b;
+ font:700 13px/1.2 system-ui,sans-serif;opacity:.72;
+ box-shadow:0 3px 12px #0002;pointer-events:none;z-index:100000;
+ transform:translate(-50%,-50%);white-space:nowrap;
+}
+#dragDeleteHint.active{display:flex}
+#dragDeleteHint svg{width:24px;height:24px;flex:none}
+
 /* Giữ nguyên vị trí SVG do Blockly tính toán; chỉ thu nhỏ biểu tượng điều khiển. */
 .blocklyZoom,.blocklyTrash{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .blocklyZoom image,.blocklyTrash image{width:24px!important;height:24px!important}
@@ -504,6 +517,17 @@ cur=ws;
 // Xoá block khi kéo thả từ workspace về cột danh mục bên trái.
 // Blockly đặt ID của block trên thuộc tính `id` của SVG group `.blocklyDraggable`.
 let pendingBlockDrop=null;
+const dragDeleteHint=document.createElement('div');
+dragDeleteHint.id='dragDeleteHint';
+dragDeleteHint.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Thả để xoá</span>';
+document.body.appendChild(dragDeleteHint);
+const setDeleteHint=(show,rect)=>{
+ if(show&&rect){
+  dragDeleteHint.style.left=(rect.left+rect.width/2)+'px';
+  dragDeleteHint.style.top=(rect.top+rect.height-42)+'px';
+  dragDeleteHint.classList.add('active');
+ }else dragDeleteHint.classList.remove('active');
+};
 document.addEventListener('pointerdown',e=>{
  const node=e.target&&e.target.closest?e.target.closest('.blocklyDraggable'):null;
  if(!node){pendingBlockDrop=null;return;}
@@ -513,10 +537,14 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointermove',e=>{
  if(!pendingBlockDrop)return;
  if(Math.hypot(e.clientX-pendingBlockDrop.x,e.clientY-pendingBlockDrop.y)>10)pendingBlockDrop.moved=true;
+ const area=$('cats').getBoundingClientRect();
+ const over=pendingBlockDrop.moved&&e.clientX>=area.left&&e.clientX<=area.right&&e.clientY>=area.top&&e.clientY<=area.bottom;
+ setDeleteHint(over,area);
 },true);
 document.addEventListener('pointerup',e=>{
  const drag=pendingBlockDrop;
  pendingBlockDrop=null;
+ setDeleteHint(false);
  if(!drag||!drag.moved)return;
  const p={x:e.clientX,y:e.clientY};
  requestAnimationFrame(()=>{
@@ -531,7 +559,7 @@ document.addEventListener('pointerup',e=>{
   }catch(err){console.warn('Không thể xoá block:',err)}
  });
 },true);
-document.addEventListener('pointercancel',()=>{pendingBlockDrop=null},true);
+document.addEventListener('pointercancel',()=>{pendingBlockDrop=null;setDeleteHint(false)},true);
 if(matchMedia('(max-width: 1024px)').matches){try{ws.setScale(0.78)}catch(e){}}
 addEventListener('resize',()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed)}catch(e){} });
 if(matchMedia('(max-width: 1024px)').matches && screen.orientation && screen.orientation.lock){screen.orientation.lock('landscape').catch(()=>{});}
