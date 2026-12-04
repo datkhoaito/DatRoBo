@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>DAT ROBO</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="DAT ROBO - Lập trình Blockly, Python và điều khiển ESP32">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DAT ROBO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;font:14px system-ui,"Segoe UI",sans-serif;color:#1e293b;overflow:hidden}
+body{display:grid;grid-template-rows:56px 1fr auto 24px}
+button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:brightness(.93)}
+#top{display:flex;align-items:center;gap:10px;padding:0 14px;justify-content:flex-start;border-bottom:1px solid #e2e8f0;background:#fff}
+#top h1{font-size:18px;margin:0 8px;color:#0f766e;white-space:nowrap}
+/* Header compact only in Control and Dashboard */
+#top.top-compact{justify-content:flex-start}
+#top.top-compact h1{margin:0 8px;white-space:nowrap}
+#top.top-compact #runControls,
+#top.top-compact #name,
+#top.top-compact #bBle,
+#top.top-compact #bUsb{display:none!important}
+#top.top-compact #bSet{margin-left:auto}
+.ic{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;color:#64748b;font-size:17px;font-weight:700}
+.ic.on{background:#0ea5e9;color:#fff}
+#name{width:200px;height:40px;border:1px solid #cbd5e1;border-radius:20px;padding:0 14px;font:inherit}
+#runControls{display:flex;align-items:center;gap:8px}#runControls[hidden]{display:none!important}
+.pill{display:flex;background:#cbd5e1;border-radius:22px;padding:3px}.pill button{border-radius:20px;padding:8px 16px;background:none;color:#475569;font-weight:600}
+.pill button.on{background:#fff;color:#0284c7;box-shadow:0 1px 3px #0003}
+#main{display:grid;grid-template-columns:170px 1fr 0;min-height:0;position:relative}
+#main.side{grid-template-columns:170px 1fr 40%}
+#cats{padding:10px 8px;overflow:auto;box-shadow:2px 0 4px #0001;z-index:5;background:#fff}
+#cats button{display:block;width:100%;margin-bottom:5px;padding:10px 12px;border-radius:6px;color:#fff;font-weight:700;text-align:left;text-transform:uppercase;font-size:13px}
+#cats button.sel{outline:3px solid #0f172a55}
+#blk{min-height:0;position:relative}.blocklyToolboxDiv{display:none!important}
+#fab{position:absolute;right:20px;bottom:20px;display:flex;flex-direction:column;gap:12px;z-index:6}
+#fab button{width:46px;height:46px;border-radius:50%;color:#fff;font-size:18px;box-shadow:0 2px 6px #0004}
+#side{background:#0f172a;color:#e2e8f0;display:none;flex-direction:column;min-height:0}#main.side #side{display:flex}
+#pyv textarea,#con{flex:1;border:0;resize:none;background:#0f172a;color:#e2e8f0;padding:12px;font:13px/1.55 Consolas,monospace;outline:0;overflow:auto;white-space:pre-wrap;min-height:0}
+.bar{display:flex;gap:8px;align-items:center;padding:7px 10px;background:#1e293b;font-size:12px;flex-wrap:wrap}.bar button{background:#334155;color:#e2e8f0;border-radius:6px;padding:5px 9px}
+#dash{position:absolute;inset:0;background:#fff;display:none;z-index:8;overflow:hidden;touch-action:none}
+#dash.edit{background:#55575c}#dash.show{display:block}
+.w{position:absolute;background:#e2e8f0;border-radius:6px;padding:8px;overflow:hidden;resize:both;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;user-select:none;touch-action:none;box-shadow:0 1px 4px #0004}
+#dash.edit .w{background:#8b97a1;cursor:move}#dash.edit .w>*{pointer-events:none}
+.w small{align-self:flex-start;font-size:15px}
+.w .btn{width:90%;flex:1;border-radius:40px;background:#0284c7;color:#fff;font-size:20px;font-weight:700;border:5px solid #38bdf8}.w .btn:active{background:#0369a1}
+.w .sw{width:64px;height:34px;border-radius:17px;background:#94a3b8;position:relative;flex:none}.w .sw i{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.15s}
+.w .sw.on{background:#0ea5e9}.w .sw.on i{left:34px}
+.w input[type=range]{width:100%;flex:1}.w.v input[type=range]{writing-mode:vertical-lr;direction:rtl;width:auto;height:100%}
+.joy{flex:1;aspect-ratio:1;max-width:100%;max-height:100%;border-radius:50%;background:#111c2b;position:relative}
+.joy i{position:absolute;width:44%;height:44%;border-radius:50%;background:#aab4bc;left:28%;top:28%}
+.dp{flex:1;aspect-ratio:1;display:grid;grid-template:1fr 1fr 1fr/1fr 1fr 1fr;gap:4px;max-width:100%;max-height:100%}
+.dp button{background:#111c2b;border-radius:14px}.dp button:active{background:#0284c7}
+#dtop{position:absolute;right:12px;top:10px;display:flex;gap:8px;z-index:9}
+#add{position:absolute;left:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:#0b57c9;color:#fff;font-size:28px;box-shadow:0 2px 6px #0006;z-index:9}
+.menu{position:fixed;background:#fff;box-shadow:0 2px 12px #0004;border-radius:4px;z-index:99;min-width:190px;display:none}
+.menu div{padding:12px 16px;cursor:pointer;border-bottom:1px solid #eee}.menu div:hover{background:#f1f5f9}.menu .del{color:#dc2626}
+#ed{position:absolute;inset:0;background:#fff;z-index:12;display:none}
+.edbar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#f1f5f9;border-bottom:1px solid #cbd5e1}
+.edbar button{background:#0ea5e9;color:#fff;border-radius:8px;padding:8px 20px;font-weight:600}#edW{position:absolute;inset:46px 0 0 0}
+#pick{position:absolute;left:18px;bottom:84px;display:none;grid-template-columns:repeat(3,88px);gap:10px;padding:12px;background:#fff;border-radius:10px;box-shadow:0 2px 12px #0005;z-index:10}
+#pick button{width:88px;height:88px;background:#e2e8f0;border-radius:8px;padding:4px}#pick button:hover{background:#bae6fd}
+.mod{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:100}
+.box{background:#fff;border-radius:10px;padding:20px;width:min(560px,92vw);max-height:90vh;overflow:auto}.box h3{margin:0 0 12px}
+.fi{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;margin-bottom:8px}textarea.fi{font:12px/1.5 Consolas,monospace}
+.ra{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.ra button{padding:8px 18px;border-radius:8px;background:#e2e8f0}.ra #dOk{background:#0ea5e9;color:#fff}
+.lr{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee}.lr button{background:#fee2e2;color:#b91c1c;border-radius:6px;padding:4px 10px}.er{color:#dc2626;white-space:pre-wrap;font-size:12px}
+#pyv{position:absolute;inset:0;background:#0f172a;color:#e2e8f0;z-index:8;display:none;flex-direction:column}#pyv.show{display:flex}
+#conp{display:none;flex-direction:column;height:200px;background:#0f172a;color:#e2e8f0;border-top:1px solid #334155}#conp.show{display:flex}
+#bCon{background:none;color:#0f766e;font-weight:700;font-size:12px;padding:0 10px}
+#main.dm{grid-template-columns:0 1fr 0}#main.dm #cats{padding:0;box-shadow:none;overflow:hidden}
+.pr{height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden;margin:10px 0}.pr i{display:block;height:100%;width:0;background:#0ea5e9}
+.jw{position:relative;flex:1;aspect-ratio:1;max-width:100%;max-height:100%}.jw svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jw .joy{position:absolute;inset:10%;max-width:none;max-height:none;background:radial-gradient(circle,#1a2535 0 62%,#1d2b40 62% 91%,#26334f 91%)}
+.jw .joy i{background:#eff8ff;border:5px solid #d6e8f2;box-sizing:border-box}.jw .joy i svg{position:static}
+#conh{height:7px;cursor:ns-resize;background:#334155;flex:none}#conh:hover{background:#0ea5e9}
+#pyv{background:#f8fafc;color:#1e293b}
+#pyv .bar{background:#fff;border-bottom:1px solid #e2e8f0;color:#334155;padding:10px 16px;font-size:13px}
+#pyw{flex:1;display:flex;min-height:0;overflow:hidden}
+#pyn{width:52px;padding:16px 10px 16px 0;text-align:right;color:#94a3b8;background:#f1f5f9;border-right:1px solid #e2e8f0;font:14px/1.65 Consolas,"Courier New",monospace;white-space:pre;overflow:hidden;user-select:none}
+#pyc{position:relative;flex:1;min-width:0}
+#pyh,#pyv textarea{position:absolute;inset:0;margin:0;padding:16px;border:0;font:14px/1.65 Consolas,"Courier New",monospace;white-space:pre;overflow:auto;tab-size:4;letter-spacing:0}
+#pyh{pointer-events:none;color:#1e293b}#pyh i{font-style:normal}
+#pyv textarea{background:transparent;color:transparent;caret-color:#0f172a;resize:none;outline:0}#pyv textarea::selection{background:#bfdbfe}
+#dash.edit,#iot.edit{background-image:linear-gradient(#ffffff1c 1px,transparent 1px),linear-gradient(90deg,#ffffff1c 1px,transparent 1px);background-size:20px 20px}
+.rz{position:absolute;right:2px;bottom:2px;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 52%,#475569 52% 60%,transparent 60% 72%,#475569 72% 80%,transparent 80%);touch-action:none}
+#dash.edit .w>.rz{pointer-events:auto}
+#iot{position:absolute;inset:0;background:#fff;display:none;z-index:8;overflow:hidden;touch-action:none}#iot.show{display:block}#iot.edit{background-color:#55575c}
+#iot.edit .w{background:#8b97a1;cursor:move}#iot.edit .w>*{pointer-events:none}
+#itop{position:absolute;right:12px;top:10px;z-index:9}
+#iadd{position:absolute;left:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:#0b57c9;color:#fff;font-size:28px;box-shadow:0 2px 6px #0006;z-index:9}
+#ipick{position:absolute;left:18px;bottom:84px;display:none;grid-template-columns:repeat(3,88px);gap:10px;padding:12px;background:#fff;border-radius:10px;box-shadow:0 2px 12px #0005;z-index:10}
+#ipick button{width:88px;height:88px;background:#e2e8f0;border-radius:8px;padding:4px}#ipick button:hover{background:#bae6fd}
+footer{background:#e2e8f0;color:#475569;font-size:12px;display:flex;justify-content:space-between;align-items:center;padding:0 12px}#saveState{color:#0f766e;font-size:11px;white-space:nowrap}
+@supports(height:100dvh){body{height:100dvh}}
+#cats .advt{margin-top:12px}
+@media (max-width:820px){
+ #top{gap:6px;padding:0 8px;overflow-x:auto;justify-content:flex-start}#top h1{font-size:15px;margin:0 4px;white-space:nowrap}
+ #name{width:110px;flex:none}#runControls{flex:none}.ic{width:36px;height:36px;flex:none}.pill{flex:none}.pill button{padding:7px 10px;white-space:nowrap}
+ #main,#main.dm{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ #cats{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px;box-shadow:0 2px 4px #0001}
+ #cats button{width:auto;flex:none;margin:0!important;padding:8px 12px;white-space:nowrap}
+ #cats>div[style*="block"]{display:flex!important;gap:6px}
+ #main.dm{grid-template-rows:0 1fr}#main.dm #cats{padding:0;overflow:hidden;box-shadow:none}
+ #pick{grid-template-columns:repeat(3,72px)}#pick button{width:72px;height:72px}
+ #conp{height:150px}.menu{max-width:90vw}.box{padding:14px}
+}
+#masT{position:absolute;right:14px;top:10px;z-index:6;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;font-size:20px;padding:0}
+#masT.off{filter:grayscale(1);opacity:.55}
+#mas{position:absolute;z-index:5;width:84px;height:92px;cursor:grab;touch-action:none;user-select:none;display:none}#mas.show{display:block}
+#mas svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px #0003);pointer-events:none}
+#mas .mouth{transform-box:fill-box;transform-origin:center}#mas.talk .mouth{animation:tk .28s infinite alternate}@keyframes tk{from{transform:scaleY(1)}to{transform:scaleY(2.4)}}
+#bub{position:absolute;right:100%;bottom:44px;margin-right:8px;width:max-content;max-width:240px;background:#fff;border:2px solid #0ea5e9;border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.4;box-shadow:0 2px 8px #0003;display:none;word-break:break-word;pointer-events:none;color:#0f172a}
+#bub.on{display:block}
+#bub::after{content:"";position:absolute;right:-10px;bottom:12px;border:8px solid transparent;border-left-color:#0ea5e9;border-right-width:0}
+#mas.r #bub{right:auto;left:100%;margin:0 0 0 8px}
+#mas.r #bub::after{right:auto;left:-10px;border-left-width:0;border-left-color:transparent;border-right:8px solid #0ea5e9}
+</style></head><body>
+<div id="top"><h1>DAT ROBO</h1>
+<div class="pill"><button class="on" id="mB">Khối lệnh</button><button id="mP">Python</button><button id="mD">Điều khiển</button><button id="mI">Dashboard</button></div><div id="runControls"><button class="ic" id="bRun" style="background:#0ea5e9;color:#fff" title="Chạy tạm trên ESP32 (không ghi đè)">▶</button><button class="ic" id="bStop" style="background:#ef4444;color:#fff" title="Dừng chương trình">■</button></div>
+<input id="name" value="untitled"><button hidden class="ic" id="bDl">⤓</button><button hidden class="ic" id="bOpen">⤒</button>
+<button class="ic" id="bSet" title="Cài đặt">⚙</button><button class="ic" id="bBle" title="Kết nối BLE">ᛒ</button><button class="ic" id="bUsb" title="Kết nối USB" style="font-size:11px">USB</button>
+<input type="file" id="fOpen" accept=".json" hidden></div>
+<div id="main"><div id="cats"></div>
+<div id="blk">
+<div id="pyv"><div class="bar"><b>Mã Python</b><label><input type="checkbox" id="manual"> Sửa tay (ngừng tự cập nhật từ block)</label></div><div id="pyw"><div id="pyn"></div><div id="pyc"><pre id="pyh"></pre><textarea id="py" spellcheck="false"></textarea></div></div></div>
+<div id="ed"><div class="edbar"><b id="edT"></b><button id="edOk">Xong</button></div><div id="edW"></div></div>
+<button id="masT" title="Ẩn/hiện nhân vật">🤖</button>
+<div id="mas"><div id="bub"></div><svg viewBox="0 0 84 92"><line x1="42" y1="6" x2="42" y2="16" stroke="#475569" stroke-width="3"/><circle cx="42" cy="6" r="5" fill="#f97316"/><rect x="10" y="16" width="64" height="48" rx="16" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/><rect x="18" y="26" width="48" height="26" rx="10" fill="#0f172a"/><circle cx="32" cy="37" r="5" fill="#67e8f9"/><circle cx="52" cy="37" r="5" fill="#67e8f9"/><rect class="mouth" x="36" y="45" width="12" height="3" rx="1.5" fill="#67e8f9"/><rect x="22" y="66" width="40" height="22" rx="8" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/><circle cx="42" cy="77" r="4" fill="#fff"/></svg></div>
+<div id="dash"><div id="dtop"><button class="ic" id="dPlay" title="Chạy / sửa">▶</button><button class="ic" id="dBle" title="Kết nối BLE">ᛒ</button></div>
+<button id="add" title="Thêm thành phần">+</button><div id="pick"></div></div>
+<div id="iot"><div id="itop"><button class="ic" id="iPlay" title="Chạy / sửa">▶</button></div><button id="iadd" title="Thêm widget">+</button><div id="ipick"></div></div></div>
+</div>
+<div id="conp"><div id="conh" title="Kéo lên/xuống để đổi độ cao"></div><div class="bar"><b>Console</b><input id="cin" style="flex:1;padding:5px;border-radius:5px;border:0" placeholder="Gõ lệnh rồi Enter"><button id="bClr">Xoá</button></div><div id="con"></div></div>
+<footer><span id="st">Chưa kết nối thiết bị</span><span id="saveState">Autosave sẵn sàng</span><button id="bCon">Console ▲</button><span id="cnt"></span></footer>
+<div class="mod" id="dlg"><div class="box"><h3 id="dT"></h3><div id="dB"></div><div class="ra"><button id="dNo">Huỷ</button><button id="dOk">OK</button></div></div></div>
+<div class="menu" id="menu"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blocks_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/python_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/vi.js"></script>
+<script>
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* ===== Block tuỳ chỉnh (thêm/sửa block ở đây) ===== */
+Blockly.common.defineBlocksWithJsonArray([
+ {type:"esp32_forever",message0:"lặp mãi mãi %1 %2",args0:[{type:"input_dummy"},{type:"input_statement",name:"DO"}],colour:"#22c55e"},
+ {type:"esp32_pin_write",message0:"đặt chân GPIO %1 ở mức %2",args0:[{type:"field_number",name:"PIN",value:2,min:0,max:39,precision:1},{type:"field_dropdown",name:"VALUE",options:[["CAO (1)","1"],["THẤP (0)","0"]]}],previousStatement:null,nextStatement:null,colour:"#ef4444"},
+ {type:"esp32_pin_read",message0:"đọc chân GPIO %1",args0:[{type:"field_number",name:"PIN",value:4,min:0,max:39,precision:1}],output:"Number",colour:"#60a5fa"},
+ {type:"esp32_delay",message0:"chờ %1 giây",args0:[{type:"input_value",name:"SEC",check:"Number"}],previousStatement:null,nextStatement:null,colour:"#22c55e"},
+ {type:"ctl_value",message0:"%1",args0:[{type:"field_dropdown",name:"V",options:[["giá trị thanh trượt","val"],["x joystick","jx"],["y joystick","jy"],["tốc độ joystick","spd"]]}],output:"Number",colour:"#60a5fa",tooltip:"Chỉ dùng trong code của thanh trượt hoặc joystick"},
+ {type:"ble_on_recv",message0:"khi nhận dữ liệu Bluetooth %1 %2",args0:[{type:"input_dummy"},{type:"input_statement",name:"DO"}],colour:"#e11d8a",tooltip:"Chạy mỗi khi ESP32 nhận một chuỗi qua BLE"},
+ {type:"ble_data",message0:"dữ liệu Bluetooth nhận được",output:"String",colour:"#e11d8a",tooltip:"Chỉ dùng bên trong khối: khi nhận dữ liệu Bluetooth"},
+ {type:"ble_send",message0:"gửi chuỗi %1 qua bluetooth",args0:[{type:"input_value",name:"TXT"}],previousStatement:null,nextStatement:null,colour:"#e11d8a"},
+ {type:"ble_connected",message0:"đã kết nối bluetooth",output:"Boolean",colour:"#e11d8a"},
+ {type:"ble_name",message0:"đặt tên Bluetooth là %1",args0:[{type:"field_input",name:"N",text:"DAT-ROBO"}],previousStatement:null,nextStatement:null,colour:"#e11d8a",tooltip:"Tên hiện khi quét Bluetooth (tối đa 29 ký tự)"},
+ {type:"serial_println",message0:"in ra Serial %1 (xuống dòng)",args0:[{type:"input_value",name:"V"}],previousStatement:null,nextStatement:null,colour:"#0f2a4a"},
+ {type:"serial_print",message0:"in ra Serial %1 (không xuống dòng)",args0:[{type:"input_value",name:"V"}],previousStatement:null,nextStatement:null,colour:"#0f2a4a"},
+ {type:"io_config",message0:"cấu hình chân GPIO %1 là %2",args0:[{type:"field_number",name:"PIN",value:2,min:0,max:39,precision:1},{type:"field_dropdown",name:"MODE",options:[["ngõ ra","Pin.OUT"],["ngõ vào","Pin.IN"],["ngõ vào kéo lên","Pin.IN, Pin.PULL_UP"],["ngõ vào kéo xuống","Pin.IN, Pin.PULL_DOWN"],["ngõ ra hở cực máng (open-drain)","Pin.OPEN_DRAIN"]]}],previousStatement:null,nextStatement:null,colour:"#b32424"},
+ {type:"io_toggle",message0:"đảo mức chân GPIO %1",args0:[{type:"field_number",name:"PIN",value:2,min:0,max:39,precision:1}],previousStatement:null,nextStatement:null,colour:"#b32424"},
+ {type:"io_adc",message0:"đọc analog chân %1 (0-4095)",args0:[{type:"field_number",name:"PIN",value:34,min:0,max:39,precision:1}],output:"Number",colour:"#b32424"},
+ {type:"io_pwm",message0:"xuất PWM chân %1 tần số %2 Hz độ rộng %3 %%",args0:[{type:"field_number",name:"PIN",value:5,min:0,max:39,precision:1},{type:"input_value",name:"FREQ",check:"Number"},{type:"input_value",name:"DUTY",check:"Number"}],previousStatement:null,nextStatement:null,colour:"#b32424"},
+ {type:"dev_input",message0:"đọc chuỗi nhập từ Console",output:"String",colour:"#3a3a3a",tooltip:"Chờ bạn gõ một dòng trong Console rồi Enter"},
+ {type:"dev_background",message0:"chạy nền %1 %2",args0:[{type:"input_dummy"},{type:"input_statement",name:"DO"}],colour:"#3a3a3a",tooltip:"Khối đứng riêng: các lệnh bên trong chạy ở một luồng riêng song song chương trình chính"},
+ {type:"dev_reset",message0:"khởi động lại thiết bị",previousStatement:null,nextStatement:null,colour:"#3a3a3a"},
+ {type:"dev_ticks",message0:"thời gian đã chạy (ms)",output:"Number",colour:"#3a3a3a"},
+ {type:"dev_delay_ms",message0:"chờ %1 mili giây",args0:[{type:"input_value",name:"MS",check:"Number"}],previousStatement:null,nextStatement:null,colour:"#3a3a3a"},
+ {type:"bt_send_num",message0:"gửi số %1 qua bluetooth",args0:[{type:"input_value",name:"N",check:"Number"}],previousStatement:null,nextStatement:null,colour:"#e11d8a"},
+ {type:"bt_send_kv",message0:"gửi %1 = %2 qua bluetooth",args0:[{type:"input_value",name:"K"},{type:"input_value",name:"V",check:"Number"}],previousStatement:null,nextStatement:null,colour:"#e11d8a"},
+ {type:"bt_on_num",message0:"khi nhận được số %1",args0:[{type:"input_statement",name:"DO"}],message1:"qua bluetooth",colour:"#e11d8a",tooltip:"Giá trị nhận được là khối: số nhận được"},
+ {type:"bt_on_str",message0:"khi nhận được chuỗi %1",args0:[{type:"input_statement",name:"DO"}],message1:"qua bluetooth",colour:"#e11d8a",tooltip:"Giá trị nhận được là khối: chuỗi nhận được"},
+ {type:"bt_on_kv",message0:"khi nhận được tên = giá trị %1",args0:[{type:"input_statement",name:"DO"}],message1:"qua bluetooth",colour:"#e11d8a",tooltip:"Nhận chuỗi dạng ten=giatri. Dùng khối: tên nhận được, giá trị nhận được"},
+ {type:"bt_on_connect",message0:"khi kết nối bluetooth %1",args0:[{type:"input_statement",name:"DO"}],colour:"#e11d8a"},
+ {type:"bt_on_disconnect",message0:"khi bị ngắt kết nối bluetooth %1",args0:[{type:"input_statement",name:"DO"}],colour:"#e11d8a"},
+ {type:"bt_val",message0:"%1",args0:[{type:"field_dropdown",name:"V",options:[["số nhận được","so"],["chuỗi nhận được","chuoi"],["tên nhận được","ten"],["giá trị nhận được","gia_tri"]]}],output:null,colour:"#e11d8a"},
+ {type:"bt_app_btn",message0:"nút %1 trên app",args0:[{type:"field_dropdown",name:"K",options:[["↑","U"],["↓","D"],["←","L"],["→","R"],["A","a"],["B","b"],["C","c"],["D","d"]]}],output:"Boolean",colour:"#e11d8a",tooltip:"Đúng khi đang giữ nút tương ứng trên app (mũi tên hoặc nút A B C D)"},
+ {type:"bt_disconnect",message0:"ngắt kết nối bluetooth",previousStatement:null,nextStatement:null,colour:"#e11d8a"},
+ {type:"iot_wifi_connect",message0:"kết nối WiFi tên %1 mật khẩu %2",args0:[{type:"input_value",name:"SSID"},{type:"input_value",name:"PW"}],previousStatement:null,nextStatement:null,colour:"#0891b2",tooltip:"Chờ tối đa 15 giây"},
+ {type:"iot_wifi_ok",message0:"đã kết nối WiFi",output:"Boolean",colour:"#0891b2"},
+ {type:"iot_wifi_ip",message0:"địa chỉ IP của thiết bị",output:"String",colour:"#0891b2"},
+ {type:"iot_mqtt_connect",message0:"kết nối MQTT máy chủ %1 cổng %2 ID %3",args0:[{type:"input_value",name:"SV"},{type:"input_value",name:"PORT",check:"Number"},{type:"input_value",name:"CID"}],previousStatement:null,nextStatement:null,colour:"#0891b2",tooltip:"Cần WiFi đã kết nối. Thư viện umqtt.simple có sẵn trong firmware ESP32 hoặc cài bằng mip"},
+ {type:"iot_mqtt_pub",message0:"gửi MQTT chủ đề %1 nội dung %2",args0:[{type:"input_value",name:"TOPIC"},{type:"input_value",name:"MSG"}],previousStatement:null,nextStatement:null,colour:"#0891b2"},
+ {type:"iot_mqtt_sub",message0:"khi nhận MQTT chủ đề %1 %2",args0:[{type:"input_value",name:"TOPIC"},{type:"input_statement",name:"DO"}],previousStatement:null,nextStatement:null,colour:"#0891b2",tooltip:"Đặt sau khối kết nối MQTT. Dùng khối: thông điệp MQTT"},
+ {type:"iot_msg",message0:"thông điệp MQTT",output:"String",colour:"#0891b2"},
+ {type:"iot_mqtt_check",message0:"kiểm tra tin nhắn MQTT",previousStatement:null,nextStatement:null,colour:"#0891b2",tooltip:"Đặt trong vòng lặp để nhận tin nhắn"},
+ {type:"iot_fb_config",message0:"cấu hình Firebase URL %1 token %2",args0:[{type:"input_value",name:"URL"},{type:"input_value",name:"AUTH"}],previousStatement:null,nextStatement:null,colour:"#0891b2",tooltip:"Realtime Database, ví dụ https://ten-du-an-default-rtdb.firebaseio.com"},
+ {type:"iot_fb_set",message0:"Firebase ghi đường dẫn %1 giá trị %2",args0:[{type:"input_value",name:"PATH"},{type:"input_value",name:"VAL"}],previousStatement:null,nextStatement:null,colour:"#0891b2"},
+ {type:"iot_fb_get",message0:"Firebase đọc đường dẫn %1",args0:[{type:"input_value",name:"PATH"}],output:null,colour:"#0891b2"},
+ {type:"xe_move",message0:"xe %1 tốc độ %2 %%",args0:[{type:"field_dropdown",name:"DIR",options:[["tiến","F"],["lùi","B"],["rẽ trái","L"],["rẽ phải","R"],["vòng trái (tiến)","FL"],["vòng phải (tiến)","FR"],["dừng","S"]]},{type:"input_value",name:"SPD",check:"Number"}],previousStatement:null,nextStatement:null, colour:"#14b8a6",tooltip:"M1 là bánh trái, M2 là bánh phải"},
+ {type:"xe_motor",message0:"động cơ %1 tốc độ %2 (-100 đến 100)",args0:[{type:"field_dropdown",name:"M",options:[["M1 (trái)","0"],["M2 (phải)","1"]]},{type:"input_value",name:"SPD",check:"Number"}],inputsInline:true,previousStatement:null,nextStatement:null,colour:"#14b8a6"},
+ {type:"xe_stop",message0:"dừng xe",previousStatement:null,nextStatement:null,colour:"#14b8a6"},
+ {type:"xe_joystick",message0:"lái xe theo joystick x %1 y %2",args0:[{type:"input_value",name:"X",check:"Number"},{type:"input_value",name:"Y",check:"Number"}],inputsInline:true,previousStatement:null,nextStatement:null,colour:"#14b8a6",tooltip:"x, y từ -100 đến 100: y đi tới/lùi, x rẽ. Tự trộn tốc độ hai bánh, có vùng chết nhỏ"},
+ {type:"xe_config",message0:"cấu hình động cơ: M1 chân %1 %2 M2 chân %3 %4 kiểu %5",args0:[{type:"field_number",name:"A1",value:26,min:0,max:39,precision:1},{type:"field_number",name:"B1",value:27,min:0,max:39,precision:1},{type:"field_number",name:"A2",value:14,min:0,max:39,precision:1},{type:"field_number",name:"B2",value:12,min:0,max:39,precision:1},{type:"field_dropdown",name:"MODE",options:[["2 chân PWM (IN1/IN2)","dir2"],["chân PWM + chân hướng","pwm_dir"]]}],previousStatement:null,nextStatement:null,colour:"#14b8a6",tooltip:"Mặc định M1 = 26,27 và M2 = 14,12. Chỉ cần dùng khi đấu chân khác"},
+ {type:"xe_servo",message0:"servo chân %1 xoay góc %2 (0-180)",args0:[{type:"field_number",name:"PIN",value:18,min:0,max:39,precision:1},{type:"input_value",name:"ANG",check:"Number"}],inputsInline:true,previousStatement:null,nextStatement:null,colour:"#14b8a6"},
+ {type:"xe_servo270",message0:"servo (270°) chân %1 xoay góc %2 (0-270)",args0:[{type:"field_number",name:"PIN",value:18,min:0,max:39,precision:1},{type:"input_value",name:"ANG",check:"Number"}],inputsInline:true,previousStatement:null,nextStatement:null,colour:"#14b8a6"},
+ {type:"xe_servo360",message0:"servo (360°) chân %1 quay tốc độ %2 (-100 đến 100)",args0:[{type:"field_number",name:"PIN",value:18,min:0,max:39,precision:1},{type:"input_value",name:"SPD",check:"Number"}],inputsInline:true,previousStatement:null,nextStatement:null,colour:"#14b8a6"},
+ {type:"io_digital_write",message0:"xuất tín hiệu chân GPIO %1 ở mức %2",args0:[{type:"field_number",name:"PIN",value:2,min:0,max:39,precision:1},{type:"input_value",name:"VAL"}],previousStatement:null,nextStatement:null,colour:"#b32424",tooltip:"Bật/tắt chân ngõ ra. Có thể thay ô bật/tắt bằng biến hoặc khối lôgic"},
+ {type:"io_onoff",message0:"%1",args0:[{type:"field_dropdown",name:"V",options:[["bật","1"],["tắt","0"]]}],output:"Boolean",colour:"#3b82f6"},
+ {type:"io_analog_write",message0:"xuất analog chân %1 giá trị %2 (0-255)",args0:[{type:"field_number",name:"PIN",value:5,min:0,max:39,precision:1},{type:"input_value",name:"VAL",check:"Number"}],previousStatement:null,nextStatement:null,colour:"#b32424",tooltip:"Giống analogWrite: dùng PWM 1000 Hz, giá trị 0-255"},
+ {type:"math_str_to_num",message0:"đổi chuỗi thành số %1",args0:[{type:"input_value",name:"TEXT"}],output:"Number",colour:"#4f46e5"},
+ {type:"math_map",message0:"đổi số %1",args0:[{type:"input_value",name:"V",check:"Number",align:"RIGHT"}],message1:"trong khoảng từ %1",args1:[{type:"input_value",name:"FMIN",check:"Number",align:"RIGHT"}],message2:"đến %1",args2:[{type:"input_value",name:"FMAX",check:"Number",align:"RIGHT"}],message3:"sang khoảng từ %1",args3:[{type:"input_value",name:"TMIN",check:"Number",align:"RIGHT"}],message4:"đến %1",args4:[{type:"input_value",name:"TMAX",check:"Number",align:"RIGHT"}],inputsInline:false,output:"Number",colour:"#4f46e5"},
+ {type:"ctl_wait_until",message0:"chờ cho đến khi %1",args0:[{type:"input_value",name:"COND",check:"Boolean"}],previousStatement:null,nextStatement:null,colour:"#22c55e"},
+ {type:"ctl_for_char",message0:"với mỗi ký tự %1 trong chuỗi %2 %3 %4",args0:[{type:"field_variable",name:"VAR",variable:"ký tự"},{type:"input_value",name:"TEXT"},{type:"input_dummy"},{type:"input_statement",name:"DO"}],previousStatement:null,nextStatement:null,colour:"#22c55e"},
+ {type:"dev_info",message0:"hiện thông tin %1",args0:[{type:"input_value",name:"V"}],previousStatement:null,nextStatement:null,colour:"#ef4444",tooltip:"In ra Serial và hiện lên khung kéo thả bằng nhân vật đang nói chuyện"}]);
+Blockly.Msg.TEXT_PRINT_TITLE='in ra cửa sổ Serial %1';
+try{const lt=Blockly.libraryBlocks.loops.loopTypes;if(lt&&lt.add)['esp32_forever','ctl_for_char'].forEach(t=>lt.add(t))}catch(e){}   /* cho phép "thoát vòng lặp" trong vòng lặp tự tạo */
+const P=Blockly.Python,F=P.forBlock;
+F.esp32_forever=(b,g)=>'while True:\n'+(g.statementToCode(b,'DO')||g.PASS);
+F.esp32_pin_write=(b,g)=>{g.definitions_.io_pin=PINH;return `pin_xuat(${b.getFieldValue('PIN')}, ${b.getFieldValue('VALUE')})\n`};
+F.esp32_pin_read=(b,g)=>{g.definitions_.io_pin=PINH;return [`pin_doc(${b.getFieldValue('PIN')})`,P.ORDER_FUNCTION_CALL]};
+F.esp32_delay=(b,g)=>{g.definitions_.import_time='import time';return `time.sleep(${g.valueToCode(b,'SEC',P.ORDER_NONE)||'1'})\n`};
+F.ctl_value=b=>[b.getFieldValue('V'),P.ORDER_ATOMIC];
+F.ble_on_recv=(b,g)=>{g.definitions_.ble_khi_nhan='def ble_khi_nhan(du_lieu):\n'+(g.statementToCode(b,'DO')||g.PASS);return ''};
+F.ble_data=()=>['du_lieu',P.ORDER_ATOMIC];
+F.ble_send=(b,g)=>{g.definitions_.ble_gui="def ble_gui(t):\n  if ble_conn is not None:\n    ble.gatts_notify(ble_conn, tx, (str(t) + '\\n').encode())";return `ble_gui(${g.valueToCode(b,'TXT',P.ORDER_NONE)||"''"})\n`};
+F.ble_connected=()=>['(ble_conn is not None)',P.ORDER_ATOMIC];
+F.ble_name=b=>{P.definitions_.ble_ten='ble_ten = '+JSON.stringify(b.getFieldValue('N'));return ''};
+F.serial_println=(b,g)=>`print(${g.valueToCode(b,'V',P.ORDER_NONE)||"''"})\n`;
+F.serial_print=(b,g)=>`print(${g.valueToCode(b,'V',P.ORDER_NONE)||"''"}, end='')\n`;
+F.io_config=(b,g)=>{g.definitions_.io_pin=PINH;return `pin_cfg(${b.getFieldValue('PIN')}, ${b.getFieldValue('MODE')})\n`};
+F.io_toggle=(b,g)=>{g.definitions_.io_pin=PINH;return `pin_dao(${b.getFieldValue('PIN')})\n`};
+F.io_adc=(b,g)=>{g.definitions_.import_pin='from machine import Pin';g.definitions_.io_adc="from machine import ADC\ndef adc_doc(n):\n  a = ADC(Pin(n))\n  a.atten(ADC.ATTN_11DB)\n  return a.read()";return [`adc_doc(${b.getFieldValue('PIN')})`,P.ORDER_FUNCTION_CALL]};
+F.io_pwm=(b,g)=>{g.definitions_.io_pin=PINH;g.definitions_.io_pwm=PWMH;return `pwm_xuat(${b.getFieldValue('PIN')}, ${g.valueToCode(b,'FREQ',P.ORDER_NONE)||1000}, ${g.valueToCode(b,'DUTY',P.ORDER_NONE)||50})\n`};
+F.dev_input=()=>['input()',P.ORDER_FUNCTION_CALL];
+F.dev_background=(b,g)=>{g.definitions_.import_thread='import _thread';const n='chay_nen_'+b.id.replace(/[^A-Za-z0-9]/g,'');
+ g.definitions_[n]='def '+n+'():\n'+gl(b,g)+(g.statementToCode(b,'DO')||g.PASS);(P.bg_||(P.bg_=[])).push(`_thread.start_new_thread(${n}, ())`);return ''};
+F.dev_reset=(b,g)=>{g.definitions_.import_machine='import machine';return 'machine.reset()\n'};
+F.dev_ticks=(b,g)=>{g.definitions_.import_time='import time';return ['time.ticks_ms()',P.ORDER_FUNCTION_CALL]};
+F.dev_delay_ms=(b,g)=>{g.definitions_.import_time='import time';return `time.sleep_ms(${g.valueToCode(b,'MS',P.ORDER_NONE)||100})\n`};
+const GUI="def ble_gui(t):\n  if ble_conn is not None:\n    ble.gatts_notify(ble_conn, tx, (str(t) + '\\n').encode())";
+const btHat=(name,par)=>(b,g)=>{g.definitions_[name]='def '+name+'('+par+'):\n'+(g.statementToCode(b,'DO')||g.PASS);return ''};
+F.bt_on_num=btHat('bt_nhan_so','so');F.bt_on_str=btHat('bt_nhan_chuoi','chuoi');F.bt_on_kv=btHat('bt_nhan_kv','ten, gia_tri');
+F.bt_on_connect=btHat('bt_khi_ket_noi','');F.bt_on_disconnect=btHat('bt_khi_ngat','');
+F.bt_val=b=>[b.getFieldValue('V'),P.ORDER_ATOMIC];
+F.bt_app_btn=b=>[`(nut_app == '${b.getFieldValue('K')}')`,P.ORDER_ATOMIC];
+F.bt_disconnect=()=>"if ble_conn is not None: ble.gap_disconnect(ble_conn)\n";
+F.bt_send_num=(b,g)=>{g.definitions_.ble_gui=GUI;return `ble_gui(${g.valueToCode(b,'N',P.ORDER_NONE)||0})\n`};
+F.bt_send_kv=(b,g)=>{g.definitions_.ble_gui=GUI;return `ble_gui(str(${g.valueToCode(b,'K',P.ORDER_NONE)||"''"}) + '=' + str(${g.valueToCode(b,'V',P.ORDER_NONE)||0}))\n`};
+const vc=(b,g,n,d)=>g.valueToCode(b,n,P.ORDER_NONE)||d;
+const WIFI=`import network, time
+def wifi_ket_noi(ssid, pw):
+  w = network.WLAN(network.STA_IF)
+  w.active(True)
+  if not w.isconnected():
+    w.connect(ssid, pw)
+    t = time.ticks_ms()
+    while not w.isconnected() and time.ticks_diff(time.ticks_ms(), t) < 15000:
+      time.sleep_ms(200)
+  return w.isconnected()
+def wifi_ok():
+  return network.WLAN(network.STA_IF).isconnected()
+def wifi_ip():
+  return network.WLAN(network.STA_IF).ifconfig()[0]`;
+const MQTT=`_mq = None
+_mq_cb = {}
+def _mq_nhan(t, m):
+  t = t.decode()
+  if t in _mq_cb: _mq_cb[t](m.decode())
+def mqtt_ket_noi(server, port, cid):
+  global _mq
+  from umqtt.simple import MQTTClient
+  _mq = MQTTClient(cid, server, port)
+  _mq.set_callback(_mq_nhan)
+  _mq.connect()
+def mqtt_gui(topic, msg):
+  if _mq: _mq.publish(topic, str(msg))
+def mqtt_dang_ky(topic, f):
+  _mq_cb[topic] = f
+  if _mq: _mq.subscribe(topic)
+def mqtt_kiem_tra():
+  if _mq: _mq.check_msg()`;
+const FB=`_fb_url = ''
+_fb_auth = ''
+def firebase_cau_hinh(url, auth):
+  global _fb_url, _fb_auth
+  _fb_url = url.rstrip('/')
+  _fb_auth = auth
+def _fb_dich(path):
+  return _fb_url + '/' + path.strip('/') + '.json' + (('?auth=' + _fb_auth) if _fb_auth else '')
+def _fb_rq():
+  try:
+    import urequests as rq
+  except ImportError:
+    import requests as rq
+  return rq
+def firebase_ghi(path, value):
+  import json
+  r = _fb_rq().put(_fb_dich(path), data=json.dumps(value))
+  r.close()
+def firebase_doc(path):
+  import json
+  r = _fb_rq().get(_fb_dich(path))
+  try:
+    return json.loads(r.text)
+  finally:
+    r.close()`;
+F.iot_wifi_connect=(b,g)=>{g.definitions_.iot_wifi=WIFI;return `wifi_ket_noi(${vc(b,g,'SSID',"''")}, ${vc(b,g,'PW',"''")})\n`};
+F.iot_wifi_ok=(b,g)=>{g.definitions_.iot_wifi=WIFI;return ['wifi_ok()',P.ORDER_FUNCTION_CALL]};
+F.iot_wifi_ip=(b,g)=>{g.definitions_.iot_wifi=WIFI;return ['wifi_ip()',P.ORDER_FUNCTION_CALL]};
+F.iot_mqtt_connect=(b,g)=>{g.definitions_.iot_mqtt=MQTT;return `mqtt_ket_noi(${vc(b,g,'SV',"''")}, ${vc(b,g,'PORT',1883)}, ${vc(b,g,'CID',"'dat-robo'")})\n`};
+F.iot_mqtt_pub=(b,g)=>{g.definitions_.iot_mqtt=MQTT;return `mqtt_gui(${vc(b,g,'TOPIC',"''")}, ${vc(b,g,'MSG',"''")})\n`};
+F.iot_mqtt_sub=(b,g)=>{g.definitions_.iot_mqtt=MQTT;const n='mqtt_cb_'+b.id.replace(/[^A-Za-z0-9]/g,'');g.definitions_[n]='def '+n+'(thong_diep):\n'+(g.statementToCode(b,'DO')||g.PASS);return `mqtt_dang_ky(${vc(b,g,'TOPIC',"''")}, ${n})\n`};
+F.iot_msg=()=>['thong_diep',P.ORDER_ATOMIC];
+F.iot_mqtt_check=(b,g)=>{g.definitions_.iot_mqtt=MQTT;return 'mqtt_kiem_tra()\n'};
+F.iot_fb_config=(b,g)=>{g.definitions_.iot_fb=FB;return `firebase_cau_hinh(${vc(b,g,'URL',"''")}, ${vc(b,g,'AUTH',"''")})\n`};
+F.iot_fb_set=(b,g)=>{g.definitions_.iot_fb=FB;return `firebase_ghi(${vc(b,g,'PATH',"''")}, ${vc(b,g,'VAL',0)})\n`};
+F.iot_fb_get=(b,g)=>{g.definitions_.iot_fb=FB;return [`firebase_doc(${vc(b,g,'PATH',"''")})`,P.ORDER_FUNCTION_CALL]};
+const XE=`from machine import Pin, PWM
+_xe = {'m': [[26, 27], [14, 12]], 'mode': 'dir2', 'p': {}}
+def xe_cau_hinh(a1, b1, a2, b2, mode):
+  _xe['m'] = [[a1, b1], [a2, b2]]
+  _xe['mode'] = mode
+  _xe['p'] = {}
+def _xe_pwm(n, d):
+  p = _xe['p'].get(n)
+  if p is None:
+    p = _xe['p'][n] = PWM(Pin(n), freq=1000, duty_u16=0)
+  p.duty_u16(int(d * 655.35))
+def _xe_hg(n, v):
+  p = _xe['p'].get(n)
+  if p is None:
+    p = _xe['p'][n] = Pin(n, Pin.OUT)
+  p.value(v)
+def dong_co(i, t):
+  t = max(-100, min(100, t))
+  a, b = _xe['m'][i]
+  d = abs(t)
+  if _xe['mode'] == 'dir2':
+    if t >= 0:
+      _xe_pwm(a, d)
+      _xe_pwm(b, 0)
+    else:
+      _xe_pwm(a, 0)
+      _xe_pwm(b, d)
+  else:
+    _xe_pwm(a, d)
+    _xe_hg(b, 1 if t < 0 else 0)
+def xe_dung():
+  dong_co(0, 0)
+  dong_co(1, 0)
+def xe_move(h, t):
+  if h == 'F': l, r = t, t
+  elif h == 'B': l, r = -t, -t
+  elif h == 'L': l, r = -t, t
+  elif h == 'R': l, r = t, -t
+  elif h == 'FL': l, r = t * 0.4, t
+  elif h == 'FR': l, r = t, t * 0.4
+  else: l, r = 0, 0
+  dong_co(0, l)
+  dong_co(1, r)
+def xe_joy(x, y):
+  if abs(x) < 8: x = 0
+  if abs(y) < 8: y = 0
+  dong_co(0, y + x)
+  dong_co(1, y - x)
+_sv = {}
+def _sv_duty(n, us):
+  p = _sv.get(n)
+  if p is None:
+    p = _sv[n] = PWM(Pin(n), freq=50)
+  p.duty_u16(int(us / 20000 * 65535))
+def servo_goc(n, g, mx):
+  g = max(0, min(mx, g))
+  _sv_duty(n, 500 + g / mx * 2000)
+def servo_quay(n, t):
+  t = max(-100, min(100, t))
+  _sv_duty(n, 1500 + t * 5)`;
+F.xe_move=(b,g)=>{g.definitions_.xe_lib=XE;return `xe_move('${b.getFieldValue('DIR')}', ${g.valueToCode(b,'SPD',P.ORDER_NONE)||'50'})\n`};
+F.xe_motor=(b,g)=>{g.definitions_.xe_lib=XE;return `dong_co(${b.getFieldValue('M')}, ${g.valueToCode(b,'SPD',P.ORDER_NONE)||0})\n`};
+F.xe_stop=(b,g)=>{g.definitions_.xe_lib=XE;return 'xe_dung()\n'};
+F.xe_joystick=(b,g)=>{g.definitions_.xe_lib=XE;return `xe_joy(${g.valueToCode(b,'X',P.ORDER_NONE)||0}, ${g.valueToCode(b,'Y',P.ORDER_NONE)||0})\n`};
+F.xe_config=(b,g)=>{g.definitions_.xe_lib=XE;g.definitions_.xe_cfg=`xe_cau_hinh(${b.getFieldValue('A1')}, ${b.getFieldValue('B1')}, ${b.getFieldValue('A2')}, ${b.getFieldValue('B2')}, '${b.getFieldValue('MODE')}')`;return ''};
+F.xe_servo=(b,g)=>{g.definitions_.xe_lib=XE;return `servo_goc(${b.getFieldValue('PIN')}, ${g.valueToCode(b,'ANG',P.ORDER_NONE)||90}, 180)\n`};
+F.xe_servo270=(b,g)=>{g.definitions_.xe_lib=XE;return `servo_goc(${b.getFieldValue('PIN')}, ${g.valueToCode(b,'ANG',P.ORDER_NONE)||135}, 270)\n`};
+F.xe_servo360=(b,g)=>{g.definitions_.xe_lib=XE;return `servo_quay(${b.getFieldValue('PIN')}, ${g.valueToCode(b,'SPD',P.ORDER_NONE)||0})\n`};
+const PINH=`from machine import Pin
+_pins = {}
+def pin_cfg(n, m, p=None):
+  _pins[n] = Pin(n, m, p) if p is not None else Pin(n, m)
+def pin_doc(n):
+  if n not in _pins: _pins[n] = Pin(n, Pin.IN)
+  return _pins[n].value()
+def pin_xuat(n, v):
+  if n not in _pins: _pins[n] = Pin(n, Pin.OUT)
+  _pins[n].value(1 if v else 0)
+def pin_dao(n):
+  if n not in _pins: _pins[n] = Pin(n, Pin.OUT)
+  _pins[n].value(0 if _pins[n].value() else 1)`;
+const PWMH=`from machine import PWM
+_pwms = {}
+def pwm_xuat(n, f, d):
+  p = _pwms.get(n)
+  if p is None:
+    p = _pwms[n] = PWM(Pin(n), freq=int(f))
+  elif p.freq() != int(f):
+    p.freq(int(f))
+  p.duty_u16(max(0, min(65535, int(d * 655.35))))`;
+const gl=(b,g)=>{try{const v=Blockly.Variables.allUsedVarModels(b.workspace).map(m=>g.getVariableName(m.getId()));return v.length?'  global '+v.join(', ')+'\n':''}catch(e){return ''}};
+const vname=(b,g)=>g.getVariableName?g.getVariableName(b.getFieldValue('VAR')):g.nameDB_.getName(b.getFieldValue('VAR'),'VARIABLE');
+F.io_digital_write=(b,g)=>{g.definitions_.io_pin=PINH;return `pin_xuat(${b.getFieldValue('PIN')}, ${g.valueToCode(b,'VAL',P.ORDER_NONE)||'False'})\n`};
+F.io_onoff=b=>[b.getFieldValue('V')==='1'?'True':'False',P.ORDER_ATOMIC];
+F.io_analog_write=(b,g)=>{g.definitions_.io_pin=PINH;g.definitions_.io_pwm=PWMH;g.definitions_.io_analog="def analog_xuat(n, v):\n  pwm_xuat(n, 1000, max(0, min(255, v)) / 2.55)";return `analog_xuat(${b.getFieldValue('PIN')}, ${g.valueToCode(b,'VAL',P.ORDER_NONE)||0})\n`};
+F.math_str_to_num=(b,g)=>{g.definitions_.math_chuoi_so="def chuoi_sang_so(x):\n  try:\n    return int(x)\n  except ValueError:\n    return float(x)";return [`chuoi_sang_so(${g.valueToCode(b,'TEXT',P.ORDER_NONE)||"'0'"})`,P.ORDER_FUNCTION_CALL]};
+F.math_map=(b,g)=>{g.definitions_.math_map="def map_so(x, a, b, c, d):\n  if b == a: return c\n  return (x - a) * (d - c) / (b - a) + c";return [`map_so(${vc(b,g,'V',0)}, ${vc(b,g,'FMIN',0)}, ${vc(b,g,'FMAX',1023)}, ${vc(b,g,'TMIN',0)}, ${vc(b,g,'TMAX',100)})`,P.ORDER_FUNCTION_CALL]};
+F.ctl_wait_until=(b,g)=>{g.definitions_.import_time='import time';return `while not (${g.valueToCode(b,'COND',P.ORDER_NONE)||'True'}):\n  time.sleep_ms(10)\n`};
+F.ctl_for_char=(b,g)=>`for ${vname(b,g)} in str(${g.valueToCode(b,'TEXT',P.ORDER_NONE)||"''"}):\n`+(g.statementToCode(b,'DO')||g.PASS);
+F.dev_info=(b,g)=>{g.definitions_.dev_info="def hien_thong_tin(v):\n  print('\\x1f' + str(v))";return `hien_thong_tin(${g.valueToCode(b,'V',P.ORDER_NONE)||"''"})\n`};
+const shd=(ty,f)=>({shadow:{type:ty,fields:f}}),bk=(type,o={})=>({kind:"block",type,...o}),num=n=>shd("math_number",{NUM:n}),txt=t=>shd("text",{TEXT:t}),vget=n=>({block:{type:"variables_get",fields:{VAR:{name:n}}}});
+const CATS=[["Di chuyển","#14b8a6",[bk("xe_move",{inputs:{SPD:num(50)}}),bk("xe_motor",{inputs:{SPD:num(50)}}),"xe_stop",
+  bk("xe_joystick",{inputs:{X:num(0),Y:num(0)}}),bk("xe_servo",{inputs:{ANG:num(90)}}),bk("xe_servo270",{inputs:{ANG:num(135)}}),bk("xe_servo360",{inputs:{SPD:num(50)}}),"xe_config"]],
+ ["Đầu vào","#60a5fa",["esp32_pin_read","ctl_value"]],["Hiệu ứng","#ef4444",["esp32_pin_write",bk("dev_info",{inputs:{V:txt("xin chào")}})]],
+ ["Vòng lặp","#22c55e",["esp32_forever",bk("controls_repeat_ext",{inputs:{TIMES:num(10)}}),"controls_whileUntil",
+  bk("controls_for",{fields:{VAR:{name:"i"}},inputs:{FROM:num(1),TO:num(10),BY:num(1)}}),
+  bk("ctl_for_char",{fields:{VAR:{name:"ký tự"}},inputs:{TEXT:txt("abc")}}),
+  "controls_flow_statements",bk("esp32_delay",{inputs:{SEC:num(1)}}),"ctl_wait_until"]],
+ ["Lôgic","#3b82f6",["controls_if","logic_compare","logic_operation","logic_boolean"]],
+ ["Tính toán","#4f46e5",[bk("math_number",{fields:{NUM:0}}),"math_str_to_num",bk("math_arithmetic",{inputs:{A:num(1),B:num(1)}}),
+  bk("math_random_int",{inputs:{FROM:num(1),TO:num(100)}}),"math_random_float",bk("math_single",{inputs:{NUM:num(9)}}),bk("math_trig",{inputs:{NUM:num(45)}}),
+  bk("math_number_property",{inputs:{NUMBER_TO_CHECK:num(0)}}),bk("math_round",{inputs:{NUM:num(3.1)}}),bk("math_modulo",{inputs:{DIVIDEND:num(64),DIVISOR:num(10)}}),
+  bk("math_map",{inputs:{V:num(0),FMIN:num(0),FMAX:num(1023),TMIN:num(0),TMAX:num(100)}})]],
+ ["Chữ viết","#34d399",["text",bk("text_join",{extraState:{itemCount:2}}),bk("text_append",{fields:{VAR:{name:"vật"}},inputs:{TEXT:txt("")}}),
+  bk("text_length",{inputs:{VALUE:txt("abc")}}),bk("text_isEmpty",{inputs:{VALUE:txt("")}}),bk("text_indexOf",{inputs:{VALUE:vget("text"),FIND:txt("abc")}}),
+  bk("text_charAt",{inputs:{VALUE:vget("text")}}),bk("text_getSubstring",{inputs:{STRING:vget("text")}}),bk("text_changeCase",{inputs:{TEXT:txt("abc")}}),
+  bk("text_trim",{inputs:{TEXT:txt("abc")}}),bk("text_print",{inputs:{TEXT:txt("abc")}})]]];
+const mk=c=>({colourPrimary:c,colourSecondary:Blockly.utils.colour.blend('#ffffff',c,.3),colourTertiary:Blockly.utils.colour.blend('#000000',c,.2)});
+/* Block có sẵn của Blockly cũng đổi sang đúng màu danh mục */
+const THEME=Blockly.Theme.defineTheme('ide',{base:Blockly.Themes.Classic,fontStyle:{family:'system-ui,"Segoe UI",sans-serif',weight:'600',size:12},blockStyles:{loop_blocks:mk('#22c55e'),logic_blocks:mk('#3b82f6'),math_blocks:mk('#4f46e5'),text_blocks:mk('#34d399'),variable_blocks:mk('#f59e0b'),variable_dynamic_blocks:mk('#f59e0b'),procedure_blocks:mk('#a43fb5'),list_blocks:mk('#6d3fb8')}});
+let LIBCATS=[],LIBS=[],cur,ed,edTarget;
+const ADV=[["Hàm","#a43fb5",null,"PROCEDURE"],
+ ["Serial","#0f2a4a",[{kind:"block",type:"serial_println",inputs:{V:shd("text",{TEXT:"xin chào"})}},{kind:"block",type:"serial_print",inputs:{V:shd("text",{TEXT:"xin chào"})}}]],
+ ["Danh sách","#6d3fb8",[{kind:"block",type:"lists_create_with",extraState:{itemCount:0}},"lists_create_with",
+  {kind:"block",type:"lists_repeat",inputs:{NUM:shd("math_number",{NUM:5})}},"lists_length","lists_isEmpty","lists_indexOf","lists_getIndex","lists_setIndex","lists_getSublist",
+  {kind:"block",type:"lists_split",inputs:{DELIM:shd("text",{TEXT:","})}},"lists_sort"]],
+ ["Bluetooth","#e11d8a",["ble_name","ble_connected",
+  {kind:"block",type:"bt_send_num",inputs:{N:shd("math_number",{NUM:0})}},{kind:"block",type:"ble_send",inputs:{TXT:shd("text",{TEXT:""})}},
+  {kind:"block",type:"bt_send_kv",inputs:{K:shd("text",{TEXT:""}),V:shd("math_number",{NUM:0})}},
+  "bt_on_num","bt_on_str","bt_on_kv","bt_on_connect","bt_on_disconnect","bt_val","bt_app_btn","bt_disconnect"]],
+ ["Chân cắm","#b32424",["io_config",bk("io_digital_write",{inputs:{VAL:shd("io_onoff",{V:"1"})}}),"esp32_pin_read","io_toggle","io_adc",bk("io_analog_write",{inputs:{VAL:num(128)}}),bk("io_pwm",{inputs:{FREQ:num(1000),DUTY:num(50)}})]],
+ ["Thiết bị","#3a3a3a",["dev_input","dev_background","dev_reset","dev_ticks",{kind:"block",type:"dev_delay_ms",inputs:{MS:shd("math_number",{NUM:100})}}]],
+ ["IoT","#0891b2",[{kind:"block",type:"iot_wifi_connect",inputs:{SSID:shd("text",{TEXT:"ten-wifi"}),PW:shd("text",{TEXT:"mat-khau"})}},"iot_wifi_ok","iot_wifi_ip",
+  {kind:"block",type:"iot_mqtt_connect",inputs:{SV:shd("text",{TEXT:"broker.hivemq.com"}),PORT:shd("math_number",{NUM:1883}),CID:shd("text",{TEXT:"dat-robo"})}},
+  {kind:"block",type:"iot_mqtt_pub",inputs:{TOPIC:shd("text",{TEXT:"datrobo/nhiet-do"}),MSG:shd("text",{TEXT:"25"})}},
+  {kind:"block",type:"iot_mqtt_sub",inputs:{TOPIC:shd("text",{TEXT:"datrobo/den"})}},"iot_msg","iot_mqtt_check",
+  {kind:"block",type:"iot_fb_config",inputs:{URL:shd("text",{TEXT:"https://ten-du-an-default-rtdb.firebaseio.com"}),AUTH:shd("text",{TEXT:""})}},
+  {kind:"block",type:"iot_fb_set",inputs:{PATH:shd("text",{TEXT:"nhiet_do"}),VAL:shd("math_number",{NUM:25})}},
+  {kind:"block",type:"iot_fb_get",inputs:{PATH:shd("text",{TEXT:"nhiet_do"})}}]]];
+const BIEN=["Biến","#f59e0b",null,"VARIABLE"];
+const ALL=()=>[...CATS,BIEN,...ADV,...LIBCATS];
+const tbx=()=>({kind:"categoryToolbox",contents:ALL().map(c=>c[3]?{kind:"category",name:c[0],colour:c[1],custom:c[3]}:c[2]?{kind:"category",name:c[0],colour:c[1],contents:c[2].map(t=>typeof t=="string"?{kind:"block",type:t}:t)}:{kind:"category",name:c[0],colour:c[1],custom:"VARIABLE"})});
+let TOOLBOX=tbx();
+const ws=Blockly.inject('blk',{toolbox:TOOLBOX,theme:THEME,renderer:'zelos',media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',
+ grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
+cur=ws;
+/* Dựng lại cột danh mục + toolbox (gọi lại khi thêm/xoá thư viện) */
+let ADVOPEN=false;
+function buildCats(){TOOLBOX=tbx();ws.updateToolbox(TOOLBOX);if(ed)ed.updateToolbox(TOOLBOX);$('cats').innerHTML='';let box;const nB=CATS.length;
+ ALL().forEach((c,i)=>{
+  if(i===nB+1){const t=document.createElement('button');t.style.background='#4c3f91';t.className='advt';box=document.createElement('div');
+   const show=()=>{t.textContent=(ADVOPEN?'▾ ':'▸ ')+'Nâng cao';box.style.display=ADVOPEN?'block':'none'};t.onclick=()=>{ADVOPEN=!ADVOPEN;show()};$('cats').append(t,box);show()}
+  const b=document.createElement('button');b.textContent=c[0];b.style.background=c[1];
+  b.onclick=()=>{const t=cur.getToolbox();document.querySelectorAll('#cats button').forEach(x=>x.classList.remove('sel'));
+   if(b.dataset.o){t.clearSelection();b.dataset.o='';return}
+   document.querySelectorAll('#cats button').forEach(x=>x.dataset.o='');t.selectItemByPosition(i);b.dataset.o=1;b.classList.add('sel')};
+  (i>nB&&i<=nB+ADV.length?box:$('cats')).appendChild(b)});
+ const l=document.createElement('button');l.textContent='+ Thư viện';l.style.background='#6b7280';l.style.marginTop='12px';l.onclick=openLib;$('cats').appendChild(l)}
+/* ===== Hộp thoại dùng chung (đổi tên, thư viện) ===== */
+function modal(title,body,ok,okText){$('dT').textContent=title;$('dB').innerHTML='';$('dB').appendChild(body);$('dOk').textContent=okText||'OK';$('dlg').style.display='flex';
+ const close=()=>$('dlg').style.display='none';$('dNo').onclick=close;$('dOk').onclick=()=>{if(ok()!==false)close()}}
+function ask(msg,okText,fn){const p=document.createElement('p');p.textContent=msg;p.style.margin='0';modal('Xác nhận',p,()=>{fn()},okText)}
+function askName(title,val,cb,okText){const i=document.createElement('input');i.className='fi';i.value=val;
+ modal(title,i,()=>{cb(i.value)},okText||'Đổi tên');i.onkeydown=e=>{if(e.key==='Enter')$('dOk').click()};setTimeout(()=>{i.focus();i.select()},30)}
+/* ===== Thư viện: viết block mới bằng JS rồi thêm vào, không cần sửa lõi ===== */
+const lib={blocks:a=>Blockly.common.defineBlocksWithJsonArray(a),gen:(t,f)=>{F[t]=f},python:P,
+ category:(n,c,items)=>{LIBCATS=LIBCATS.filter(x=>x[0]!==n);LIBCATS.push([n,c,items])}};
+const saveLibs=()=>{try{localStorage.setItem('esp32ide_libs',JSON.stringify(LIBS))}catch(e){}};
+/* ===== Autosave cục bộ: tự khôi phục project sau khi tải lại trang ===== */
+const AUTO_KEY='datrobo_autosave_v2';let autoTimer=null,restoring=false;
+function projectSnapshot(){return {version:2,name:$('name').value,blocks:Blockly.serialization.workspaces.save(ws),dash:W,iot:IW,libs:LIBS,py:$('py').value,manual:$('manual').checked,mas:MAS,settings:{iot:IC}}}
+function saveAuto(){if(restoring)return;clearTimeout(autoTimer);$('saveState').textContent='Đang lưu…';autoTimer=setTimeout(()=>{try{localStorage.setItem(AUTO_KEY,JSON.stringify(projectSnapshot()));$('saveState').textContent='Đã tự lưu '+new Date().toLocaleTimeString('vi-VN')}catch(e){$('saveState').textContent='Không thể autosave (bộ nhớ trình duyệt đầy)';log('[Autosave] '+e.message+'\n')}},450)}
+function restoreAuto(){let d;try{d=JSON.parse(localStorage.getItem(AUTO_KEY)||'null')}catch(e){return}if(!d||!d.blocks)return;
+ try{restoring=true;if(Array.isArray(d.libs)){LIBS=d.libs.filter(l=>l&&typeof l.code==='string');saveLibs();applyLibs()}
+  Blockly.serialization.workspaces.load(d.blocks,ws);W=Array.isArray(d.dash)?d.dash:[];IW=Array.isArray(d.iot)?d.iot:[];
+  wid=Math.max(0,...W.map(w=>parseInt(String(w.id||'w0').slice(1),10)||0));iwid=Math.max(0,...IW.map(w=>parseInt(String(w.id||'i0').slice(1),10)||0));
+  if(d.mas&&typeof d.mas==='object')Object.assign(MAS,d.mas);if(d.settings&&d.settings.iot)IC={...IC,...d.settings.iot};
+  $('name').value=d.name||'untitled';$('manual').checked=!!d.manual;if(d.manual)$('py').value=d.py||'';
+  renderDash();renderIot();masShow();if(!d.manual)gen();$('saveState').textContent='Đã khôi phục bản tự lưu';
+ }catch(e){log('[Autosave] Không thể khôi phục: '+e.message+'\n')}finally{restoring=false}}
+
+function applyLibs(){LIBCATS=[];const er=[];LIBS.forEach(l=>{try{new Function('lib','Blockly',l.code)(lib,Blockly)}catch(e){er.push(l.name+': '+e.message)}});buildCats();gen();return er.join('\n')}
+
+function openLib(){const d=document.createElement('div'),list=document.createElement('div');
+ const draw=()=>{list.innerHTML='';LIBS.forEach((l,i)=>{const r=document.createElement('div');r.className='lr';const sp=document.createElement('span');sp.textContent=l.name;r.appendChild(sp);
+  const x=document.createElement('button');x.textContent='Xoá';x.onclick=()=>{LIBS.splice(i,1);saveLibs();applyLibs();draw()};r.appendChild(x);list.appendChild(r)});
+  if(!LIBS.length)list.textContent='Chưa có thư viện nào.'};draw();
+ const f=document.createElement('input');f.type='file';f.accept='.js';f.className='fi';f.style.marginTop='10px';
+ const er=document.createElement('div');er.className='er';d.append(list,f,er);
+ modal('Thư viện block',d,()=>{const fl=f.files[0];if(!fl){er.textContent='Hãy chọn một file thư viện (.js).';return false}
+  fl.text().then(code=>{const l={name:fl.name.replace(/\.js$/,''),code};const old=LIBS;LIBS=[...LIBS.filter(x=>x.name!==l.name),l];const e=applyLibs();
+   if(e){LIBS=old;applyLibs();er.textContent='Lỗi trong thư viện:\n'+e}else{saveLibs();$('dlg').style.display='none'}});return false},'Thêm file thư viện')}
+if(Blockly.dialog){   /* Tạo biến, xác nhận... của Blockly cũng dùng hộp thoại của app */
+ Blockly.dialog.setPrompt((m,d,cb)=>askName(m,d,cb,'OK'));Blockly.dialog.setAlert((m,cb)=>ask(m,'OK',()=>cb&&cb()));Blockly.dialog.setConfirm((m,cb)=>ask(m,'OK',()=>cb(true)))}
+try{LIBS=JSON.parse(localStorage.getItem('esp32ide_libs')||'[]')}catch(e){LIBS=[]}
+/* Sinh code: trả về [danh sách import/def, thân code] không kèm phần finish mặc định */
+function parts(x){const f=P.finish;P.finish=c=>c;P.bg_=[];try{const b=P.workspaceToCode(x);return[Object.values(P.definitions_||{}),(P.bg_.length?P.bg_.join('\n')+'\n':'')+b]}finally{P.finish=f;P.bg_=[]}}
+function hparts(s){const h=new Blockly.Workspace();try{Blockly.serialization.workspaces.load(s,h);return parts(h)}finally{h.dispose()}}
+/* Phần chương trình trên ESP32 nhận lệnh "idThanhPhan:nộiDung" qua BLE và gọi hàm xử lý tương ứng */
+const BLE=D=>`import bluetooth, machine
+try:
+  import dr
+except ImportError:
+  dr = None
+nut_app = ''
+ble_conn = None
+rxb = ''
+
+def _so(v):
+  try: return int(v)
+  except ValueError:
+    try: return float(v)
+    except ValueError: return v
+
+def xu_ly(c):
+  global nut_app
+  if c[:1] == '#':
+    if c == '#reset': machine.reset()
+    elif c.startswith('#name '):
+      f = open('ble_name.txt', 'w'); f.write(c[6:].strip()[:20]); f.close(); machine.reset()
+    return
+  i, _, p = c.partition(':')
+${D.join('\n')}
+  if i[:1] == 'w' and p in ('U', 'D', 'L', 'R', 'S', 'a', 'b', 'c', 'd'): nut_app = '' if p == 'S' else p
+  if len(c) > 2 and c[0] == 'w' and c[1].isdigit() and ':' in c: return
+  if 'ble_khi_nhan' in globals(): ble_khi_nhan(c)
+  if '=' in c:
+    k, _, v = c.partition('=')
+    if 'bt_nhan_kv' in globals(): bt_nhan_kv(k, _so(v))
+    return
+  n = _so(c)
+  if 'bt_nhan_chuoi' in globals(): bt_nhan_chuoi(c)
+  if 'bt_nhan_so' in globals() and not isinstance(n, str): bt_nhan_so(n)
+
+def _rx(d):
+  global rxb
+  rxb += d.decode()
+  while '\\n' in rxb:
+    c, rxb = rxb.split('\\n', 1)
+    if c.strip(): xu_ly(c.strip())
+
+def _conn(h):
+  global ble_conn
+  ble_conn = h
+  if 'bt_khi_ket_noi' in globals(): bt_khi_ket_noi()
+
+def _disc():
+  global ble_conn
+  ble_conn = None
+  if 'bt_khi_ngat' in globals(): bt_khi_ngat()
+
+if dr:
+  ble = dr.ble
+  tx = dr.tx
+  ble_conn = dr.conn
+  dr.on_conn = _conn
+  dr.on_disc = _disc
+  dr.hook = _rx
+else:
+  ble = bluetooth.BLE(); ble.active(True)
+  try: ble.config(mtu=247)
+  except Exception: pass
+  U = bluetooth.UUID('6E400001-B5A3-F393-E0A9-E50E24DCCA9E')
+  TX = (bluetooth.UUID('6E400003-B5A3-F393-E0A9-E50E24DCCA9E'), bluetooth.FLAG_NOTIFY)
+  RX = (bluetooth.UUID('6E400002-B5A3-F393-E0A9-E50E24DCCA9E'), bluetooth.FLAG_WRITE | bluetooth.FLAG_WRITE_NO_RESPONSE)
+  ((tx, rx),) = ble.gatts_register_services(((U, (TX, RX)),))
+  try: ble.gatts_set_buffer(rx, 256, True)
+  except TypeError: ble.gatts_set_buffer(rx, 256)
+  adv = bytes([2, 1, 6, 17, 7]) + bytes.fromhex('9ECADC240EE5A9E093F3A3B50100406E')
+  try: _n = open('ble_name.txt').read().strip()
+  except OSError: _n = ''
+  _n = (_n or (ble_ten if 'ble_ten' in globals() else 'DAT-ROBO')).encode()
+  resp = bytes([len(_n) + 1, 9]) + _n
+  def irq(ev, data):
+    if ev == 1: _conn(data[0])
+    elif ev == 2:
+      ble.gap_advertise(100000, adv, resp_data=resp)
+      _disc()
+    elif ev == 3: _rx(ble.gatts_read(rx))
+  ble.irq(irq)
+  ble.gap_advertise(100000, adv, resp_data=resp)`;
+function gen(){if($('manual').checked)return;const defs=[],H=[],D=[];
+ W.forEach(w=>EV[w.type].forEach(([k,t,par,arg])=>{const s=w.code&&w.code[k];let r;if(s&&s.blocks){try{r=hparts(s)}catch(e){return}}else if(s&&s.empty)return;else if(DEFB[w.type]&&DEFB[w.type][k]&&W.find(x=>x.type===w.type)===w)r=hparts(DEFB[w.type][k]);else return;
+  if(!r[1].trim())return;defs.push(...r[0]);
+  H.push(`def h_${w.id}_${k}(${par||''}):\n`+r[1].replace(/^/gm,'  '));
+  D.push(`  if i=='${w.id}'${par?'':` and p=='${k}'`}: h_${w.id}_${k}(${arg||''})`)}));
+ const m=parts(ws);
+ $('py').value=[[...new Set([...m[0],...defs])].join('\n'),H.join('\n\n'),BLE(D),m[1]].filter(x=>x.trim()).join('\n\n');
+ $('cnt').textContent='Số block: '+ws.getAllBlocks(false).length;saveAuto()}
+ws.addChangeListener(e=>{if(!e.isUiEvent)gen();saveAuto()});addEventListener('resize',()=>Blockly.svgResize(ws));
+$('manual').onchange=()=>{if(!$('manual').checked)gen();saveAuto()};
+
+/* ===== Ví dụ và hướng dẫn học tập ===== */
+function makeBlock(type,fields={}){const b=ws.newBlock(type);Object.entries(fields).forEach(([k,v])=>b.setFieldValue(String(v),k));b.initSvg();b.render();return b}
+function connectValue(parent,input,child){const c=parent.getInput(input).connection;if(c&&child.outputConnection)c.connect(child.outputConnection)}
+function loadLedExample(){
+ ws.clear();$('manual').checked=false;const loop=makeBlock('esp32_forever');loop.moveBy(35,35);
+ const on=makeBlock('esp32_pin_write',{PIN:2,VALUE:1}),d1=makeBlock('esp32_delay'),n1=makeBlock('math_number',{NUM:0.5});
+ const off=makeBlock('esp32_pin_write',{PIN:2,VALUE:0}),d2=makeBlock('esp32_delay'),n2=makeBlock('math_number',{NUM:0.5});
+ connectValue(d1,'SEC',n1);connectValue(d2,'SEC',n2);loop.getInput('DO').connection.connect(on.previousConnection);on.nextConnection.connect(d1.previousConnection);d1.nextConnection.connect(off.previousConnection);off.nextConnection.connect(d2.previousConnection);gen();saveAuto();mode('b')}
+function loadAdcExample(){
+ ws.clear();$('manual').checked=false;const cfg=makeBlock('io_config',{PIN:34,MODE:'Pin.IN'});cfg.moveBy(40,40);
+ const forever=makeBlock('esp32_forever');forever.moveBy(40,150);const pr=makeBlock('serial_println');const adc=makeBlock('io_adc',{PIN:34});connectValue(pr,'V',adc);const delay=makeBlock('dev_delay_ms');const ms=makeBlock('math_number',{NUM:500});connectValue(delay,'MS',ms);forever.getInput('DO').connection.connect(pr.previousConnection);pr.nextConnection.connect(delay.previousConnection);gen();saveAuto();mode('b')}
+function loadBleExample(){
+ $('manual').checked=true;$('py').value="import time\n\nwhile True:\n    print('DAT ROBO dang chay qua BLE')\n    time.sleep(1)\n";saveAuto();mode('p')}
+function openExamples(){const d=document.createElement('div');d.innerHTML='<p>Chọn ví dụ để nạp vào vùng soạn thảo. Ví dụ LED dùng GPIO 2; hãy kiểm tra chân LED thực tế trên board của bạn.</p>';
+ const b1=document.createElement('button'),b2=document.createElement('button'),b3=document.createElement('button');[b1,b2,b3].forEach(b=>{b.className='fi';b.style.cursor='pointer';b.style.textAlign='left'});
+ b1.textContent='💡 LED nhấp nháy – Blockly';b2.textContent='📈 Đọc ADC GPIO 34 – Blockly';b3.textContent='📡 Vòng lặp Serial – Python';
+ b1.onclick=()=>{$('dlg').style.display='none';loadLedExample()};b2.onclick=()=>{$('dlg').style.display='none';loadAdcExample()};b3.onclick=()=>{$('dlg').style.display='none';loadBleExample()};d.append(b1,b2,b3);modal('Kho chương trình mẫu',d,()=>false,'Đóng')}
+function openTutorials(){const d=document.createElement('div');d.innerHTML=`<h4>1. Blockly và Python</h4><p>Kéo block từ danh mục bên trái vào vùng làm việc. DAT ROBO tự sinh MicroPython. Chuyển sang tab Python để xem mã; bật “Sửa tay” nếu muốn tự chỉnh.</p><h4>2. Chạy và lưu lên ESP32</h4><p>▶ Chạy tạm và ■ Dừng chỉ xuất hiện ở tab Khối lệnh/Python để chạy thử chương trình trong RAM. Ở tab Điều khiển, nút ▶ chỉ bật chế độ điều khiển; khi kết nối thiết bị, chương trình xử lý sự kiện sẽ được nạp/chạy tự động. Muốn chương trình tồn tại sau khi khởi động lại, dùng Cài đặt → Lưu chương trình vào thiết bị. Việc này ghi app.py.</p><h4>3. Điều khiển</h4><p>Thêm nút, công tắc, slider, joystick hoặc D-pad. Nhấp đúp / chuột phải vào widget để mở Blockly cho sự kiện nhấn, nhả hoặc thay đổi. Kết nối USB/BLE rồi bấm ▶ ngay trên tab Điều khiển: DAT ROBO sẽ tự chạy chương trình trên ESP32 và bật giao diện điều khiển. Bấm ■ để dừng.</p><h4>4. Dashboard IoT</h4><p>Thêm đồng hồ, biểu đồ, giá trị, công tắc, nút, RGB hoặc thời tiết. Cấu hình nguồn dữ liệu bằng menu chuột phải: thiết bị, MQTT hoặc Firebase.</p><h4>5. BLE</h4><p>Kết nối BLE trước khi Run. Nếu thiết bị chưa có loader, kết nối USB và dùng Cài đặt → Cài loader BLE. Tốc độ BLE phụ thuộc board, firmware, MTU và trình duyệt.</p><p><b>Lưu ý phần cứng:</b> GPIO 34 trên ESP32 cổ điển chỉ input; GPIO 2 không phải board nào cũng nối LED.</p>`;modal('Hướng dẫn nhanh DAT ROBO',d,()=>{},'Đã hiểu')}
+function exportPython(){const code=$('py').value||'';const blob=new Blob([code],{type:'text/x-python;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=($('name').value||'dat-robo')+'.py';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+
+/* ===== Menu nổi ===== */
+const menu=$('menu');
+function showMenu(items,x,y){menu.innerHTML='';items.forEach(([t,f,cls])=>{const d=document.createElement('div');d.textContent=t;if(cls)d.className=cls;d.onclick=()=>{menu.style.display='none';f()};menu.appendChild(d)});
+ menu.style.display='block';menu.style.left=Math.min(x,innerWidth-210)+'px';menu.style.top=Math.min(y,innerHeight-menu.offsetHeight-10)+'px'}
+addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.style.display='none';if(!$('pick').contains(e.target)&&e.target!==$('add'))$('pick').style.display='none'},true);
+$('bSet').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();showMenu([
+ ['Lưu project JSON (tải xuống)',()=>$('bDl').click()],
+ ['Mở project JSON (tải lên)',()=>$('bOpen').click()],
+ ['Xuất mã Python (.py)',exportPython],
+ ['Kho chương trình mẫu',openExamples],
+ ['Hướng dẫn sử dụng',openTutorials],
+ ['Khôi phục bản autosave gần nhất',restoreAuto],
+ ['Hiện/ẩn console',()=>$('bCon').click()],
+ ['Đặt tên Bluetooth cho thiết bị',openBleName],
+ ['Cài loader BLE vào thiết bị (USB)',()=>ask('Ghi loader vào main.py trên ESP32 để nạp code qua Bluetooth?','Cài',guard(instLoader))],
+ ['Chẩn đoán kết nối BLE',guard(bleDiag)],
+ ['Chẩn đoán thiết bị (USB)',guard(usbDiag)],
+ ['Khởi động lại thiết bị',guard(async()=>{if(via==='usb'){await send('\x03\x03');await sleep(200);await send('\x02');await sleep(100);await send('\x04');log('\n[Đã khởi động lại thiết bị]\n')}else if(via==='ble'){await raw("import machine\nmachine.reset()",false);log('\n[Đã khởi động lại thiết bị]\n')}else throw new Error('Cần kết nối USB hoặc BLE')})],
+ ['Cấu hình IoT (MQTT, Firebase)',openIotCfg],
+ ['Nạp firmware MicroPython',openFw],
+ ['Lưu chương trình vào thiết bị (nạp đè)',()=>ask('Ghi chương trình vào ESP32 (app.py)?','Nạp đè',guard(()=>runCode($('py').value,true)))],
+ ['Xoá project',()=>ask('Xoá dự án hiện tại?','Xoá',()=>{ws.clear();W=[];IW=[];renderDash();renderIot();gen()})]],r.left-120,r.bottom+6)};
+
+/* ===== Kết nối USB (Web Serial) và BLE (Nordic UART) ===== */
+const enc=new TextEncoder(),dec=new TextDecoder(),NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+let via=null,writer,bleRx,usbPort,usbReader;
+let lbuf='';
+let LH=null,pend='',flT=0;
+const log=t=>{pend+=t;if(!flT)flT=setTimeout(flushLog,80)};
+function flushLog(){flT=0;const t=pend;pend='';if(!t)return;const c=$('con');c.textContent+=t.replace(/\x1f/g,'💬 ');
+ if(c.textContent.length>20000)c.textContent=c.textContent.slice(-12000);c.scrollTop=c.scrollHeight;
+ lbuf+=t;const ls=lbuf.split('\n');lbuf=ls.pop();if(lbuf.length>500)lbuf='';let info=null;
+ if(LH)ls.forEach(l=>{if(LH)LH(l)});
+ ls.slice(-200).forEach(l=>{const k=l.indexOf('\x1f');if(k>=0){info=l.slice(k+1).trim();return}const m=l.trim().match(/^([\w.\-\/]+)\s*=\s*(.+)$/);if(m)iotIn('dev',m[1],m[2])});
+ if(info!==null)say(info)};
+function status(t){$('st').textContent=via?`Đã kết nối ${via==='usb'?'USB':'BLE'}${t?': '+t:''}`:'Chưa kết nối thiết bị';
+ $('bUsb').classList.toggle('on',via==='usb');['bBle','dBle'].forEach(i=>{$(i).classList.toggle('on',via==='ble');$(i).title=via==='ble'?'Ngắt kết nối BLE':'Kết nối BLE'});$('bUsb').title=via==='usb'?'Ngắt kết nối USB':'Kết nối USB'}
+let sendQ=Promise.resolve();
+function send(s){const job=sendQ.then(()=>sendNow(s));sendQ=job.catch(()=>{});return job}
+async function sendNow(s){
+ if(via==='usb'){for(let i=0;i<s.length;i+=128){await writer.write(enc.encode(s.slice(i,i+128)));await sleep(8)}}
+ else if(via==='ble'){await bleWrite(enc.encode(s))}
+ else throw new Error('Chưa kết nối thiết bị')}
+const guard=f=>async(...a)=>{try{await f(...a)}catch(e){log('\n[Lỗi] '+e.message+'\n');$('st').textContent='Lỗi: '+e.message}};
+$('bUsb').onclick=guard(async()=>{if(via==='usb')return usbClose();if(via==='ble')bleDisc();
+ if(!navigator.serial)throw new Error('Cần Chrome/Edge qua localhost để dùng Web Serial');
+ const port=usbPort=await navigator.serial.requestPort();await port.open({baudRate:115200});
+ writer=port.writable.getWriter();via='usb';status();
+ (async()=>{const r=usbReader=port.readable.getReader();try{for(;;){const{value,done}=await r.read();if(done)break;log(dec.decode(value,{stream:true}))}}catch(e){}
+  r.releaseLock();via=null;status()})();
+ if(run)await startDashProgram()});
+let bleDev=null,lastRx='';
+const RXU='6e400002-b5a3-f393-e0a9-e50e24dcca9e',TXU='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+let bleWrLog=0,bleChunk=20,bleWriteCount=0;
+async function bleWrite(b){
+ const chunk=Math.max(20,Math.min(bleChunk,244));
+ for(let i=0;i<b.length;i+=chunk){
+  const c=b.slice(i,i+chunk);let ok=false,lastErr=null;
+  for(let t=0;t<6&&!ok;t++){
+   if(!bleDev||!bleDev.gatt.connected)throw new Error('Thiết bị BLE đã ngắt kết nối, hãy kết nối lại');
+   try{
+    if(bleRx.writeValueWithoutResponse){await bleRx.writeValueWithoutResponse(c);if(!bleWrLog){bleWrLog=1;dbg('ghi BLE: writeWithoutResponse, gói '+chunk+' byte')}ok=true}
+    else if(bleRx.writeValueWithResponse){await bleRx.writeValueWithResponse(c);ok=true}
+    else {await bleRx.writeValue(c);ok=true}
+   }catch(e){lastErr=e;if(e&&/in progress|busy|queue/i.test(e.message||'')){await sleep(8+t*8);continue}
+    try{if(bleRx.writeValueWithResponse){await bleRx.writeValueWithResponse(c);ok=true;dbg('BLE fallback writeWithResponse')}else throw e}
+    catch(e2){lastErr=e2;await sleep(12+t*10)}}
+  }
+  if(!ok)throw lastErr||new Error('Ghi BLE thất bại');
+  bleWriteCount++;if(bleWriteCount%16===0)await sleep(2);
+ }
+}
+async function bleOpen(){lbuf='';pend='';lastRx='';bleChunk=20;
+ try{const sv=await(await bleDev.gatt.connect()).getPrimaryService(NUS);
+  bleRx=await sv.getCharacteristic(RXU);const tx=await sv.getCharacteristic(TXU);
+  tx.addEventListener('characteristicvaluechanged',e=>{let t=dec.decode(e.target.value,{stream:true});const m=t.match(/\x1e(\d+)\n/);if(m){bleChunk=Math.max(20,Math.min(+m[1]-3,244));dbg('MTU '+m[1]+' -> gói ghi '+bleChunk+' byte');t=t.replace(m[0],'')}lastRx=(lastRx+t).slice(-80);if(t)log(t)});
+  await tx.startNotifications();await sleep(300);via='ble';status(bleDev.name)}
+ catch(e){try{bleDev.gatt.disconnect()}catch(_){}via=null;throw e}}
+function bleDisc(){try{bleDev.gatt.disconnect()}catch(e){}via=null;status()}
+const bleConn=guard(async()=>{
+ if(via==='ble')return bleDisc();if(via==='usb')await usbClose();
+ if(!navigator.bluetooth)throw new Error('Cần Chrome/Edge qua localhost để dùng Web Bluetooth');
+ bleDev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS]}]});
+ bleDev.addEventListener('gattserverdisconnected',()=>{dbg('sự kiện gattserverdisconnected (via='+via+')');if(via==='ble'){via=null;status()}});await bleOpen();
+ if(run)await startDashProgram()});
+$('bBle').onclick=bleConn;$('dBle').onclick=bleConn;
+
+/* ===== Chạy / nạp qua raw REPL (USB) ===== */
+async function raw(code,save){
+ if(via!=='usb'&&via!=='ble')throw new Error('Cần kết nối USB hoặc BLE để chạy/nạp chương trình');
+ const bl=via==='ble',stopWait=bl?120:80,rawWait=bl?100:80;
+ await send('\x03\x03');await sleep(stopWait);await send('\x01');await sleep(rawWait);
+ if(save){const w="f=open('app.py','w')\nf.write("+JSON.stringify(code)+")\nf.close()\n";
+  code=bl?w+code:CLEAN+w+"try:\n ok=open('main.py').read(20).startswith('# DAT-ROBO-LOADER2')\nexcept OSError:\n ok=False\nif not ok:\n f=open('main.py','w')\n f.write("+JSON.stringify(LOADER)+")\n f.close()\n"}
+ await send(code);await send('\x04');
+ if(save&&!bl){await sleep(600);await send('\x02\x04');log('\n[Đã ghi app.py (và loader BLE nếu chưa có), khởi động lại thiết bị]\n')}
+ else if(save)log('\n[Đã lưu app.py vào thiết bị và đang chạy]\n')}
+const LOADER=String.raw`# DAT-ROBO-LOADER2
+# Firmware REPL qua Bluetooth (BLE) cho ESP32 - MicroPython.
+# Luu thanh main.py. BLE UART duoc gan vao REPL (os.dupterm) nen giong cong USB:
+# Ctrl-C dung chuong trinh, Ctrl-A / Ctrl-D nap va chay code, khong can reset.
+# Neu trong CUA_SO ms khong ai ket noi thi chay app.py (neu co).
+import bluetooth, machine, os, sys, io, time
+CUA_SO = 6000
+
+class _Dr:
+  pass
+dr = _Dr()
+dr.conn = None
+dr.hook = None
+dr.on_conn = None
+dr.on_disc = None
+dr.mtu = 23
+sys.modules['dr'] = dr
+
+def ten():
+  try:
+    n = open('ble_name.txt').read().strip()
+    if n: return n[:20]
+  except OSError:
+    pass
+  return 'DAT-ROBO'
+
+def quang_cao():
+  n = ten().encode()
+  adv = bytes([2, 1, 6, 17, 7]) + bytes.fromhex('9ECADC240EE5A9E093F3A3B50100406E')
+  ble.gap_advertise(100000, adv, resp_data=bytes([len(n) + 1, 9]) + n)
+
+ble = dr.ble = bluetooth.BLE()
+ble.active(True)
+try: ble.config(mtu=247)
+except Exception: pass
+_U = bluetooth.UUID('6E400001-B5A3-F393-E0A9-E50E24DCCA9E')
+_T = (bluetooth.UUID('6E400003-B5A3-F393-E0A9-E50E24DCCA9E'), bluetooth.FLAG_NOTIFY)
+_R = (bluetooth.UUID('6E400002-B5A3-F393-E0A9-E50E24DCCA9E'), bluetooth.FLAG_WRITE | bluetooth.FLAG_WRITE_NO_RESPONSE)
+((tx, rx),) = ble.gatts_register_services(((_U, (_T, _R)),))
+dr.tx = tx
+try: ble.gatts_set_buffer(rx, 256, True)
+except TypeError: ble.gatts_set_buffer(rx, 256)
+
+class Term(io.IOBase):
+  def __init__(self):
+    self.rb = bytearray()
+  def feed(self, x):
+    self.rb += x
+    if hasattr(os, 'dupterm_notify'): os.dupterm_notify(None)
+  def readinto(self, b):
+    if not self.rb: return None
+    n = min(len(b), len(self.rb))
+    b[:n] = self.rb[:n]
+    self.rb = self.rb[n:]
+    return n
+  def read(self, n=-1):
+    if not self.rb: return None
+    if n < 0 or n > len(self.rb): n = len(self.rb)
+    d = bytes(self.rb[:n])
+    self.rb = self.rb[n:]
+    return d
+  def write(self, b):
+    c = dr.conn
+    if c is None: return len(b)
+    m = max(20, dr.mtu - 3)
+    i = 0
+    k = 0
+    while i < len(b):
+      try:
+        ble.gatts_notify(c, tx, bytes(b[i:i + m]))
+        i += m
+        k = 0
+      except OSError:
+        k += 1
+        if k > 100 or dr.conn is None: break
+        time.sleep_ms(5)
+    return len(b)
+  def ioctl(self, op, arg):
+    if op == 3: return 1 if self.rb else 0
+    return 0
+
+term = Term()
+
+def bao_mtu():
+  if dr.conn is not None:
+    try: ble.gatts_notify(dr.conn, tx, b'\x1e' + str(dr.mtu).encode() + b'\n')
+    except OSError: pass
+
+def irq(ev, d):
+  if ev == 1:
+    dr.conn = d[0]
+    if dr.on_conn: dr.on_conn(d[0])
+  elif ev == 2:
+    dr.conn = None
+    dr.mtu = 23
+    quang_cao()
+    if dr.on_disc: dr.on_disc()
+  elif ev == 21:
+    dr.mtu = d[1]
+    bao_mtu()
+  elif ev == 3:
+    if d[1] != rx:
+      bao_mtu()
+      return
+    x = ble.gatts_read(rx)
+    h = dr.hook
+    if h and not (b'\x03' in x or b'\x01' in x or b'\x02' in x or b'\x04' in x):
+      h(x)
+    else:
+      dr.hook = None
+      term.feed(x)
+
+ble.irq(irq)
+quang_cao()
+os.dupterm(term)
+
+def chay_app():
+  try:
+    code = open('app.py').read()
+  except OSError:
+    return
+  if code.startswith('# DAT-ROBO-LOADER'): return
+  try:
+    exec(code, {'__name__': '__main__'})
+  except KeyboardInterrupt:
+    print('Da dung chuong trinh')
+  except Exception as e:
+    sys.print_exception(e)
+
+_t = time.ticks_ms()
+while dr.conn is None and time.ticks_diff(time.ticks_ms(), _t) < CUA_SO:
+  time.sleep_ms(50)
+if dr.conn is None:
+  chay_app()
+`;
+const CLEAN="import os\ntry:\n s=open('boot.py').read()\n j=s.find('try:\\n import ble_repl')\n if j>=0 and len(s)-j<90:\n  f=open('boot.py','w')\n  f.write(s[:j])\n  f.close()\nexcept OSError:\n pass\ntry:\n os.remove('ble_repl.py')\nexcept OSError:\n pass\n";
+const dbg=m=>log('[dbg '+(Math.round(performance.now())%100000)+'ms] '+m+'\n');
+const runCode=(code,save)=>raw(code,save);
+const waitLine=(re,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>{LH=null;no(new Error('Thiết bị không phản hồi'))},ms);LH=l=>{const m=l.trim().match(re);if(m){clearTimeout(t);LH=null;ok(m)}}});
+async function bleDump(){try{dbg('GATT '+(bleDev.gatt.connected?'đang kết nối':'ĐÃ NGẮT')+', tên='+bleDev.name);for(const sv of await bleDev.gatt.getPrimaryServices()){dbg(' service '+sv.uuid);for(const c of await sv.getCharacteristics()){const p=c.properties;dbg('   '+c.uuid+' ['+['read','write','writeWithoutResponse','notify'].filter(k=>p[k]).join(',')+']')}}}catch(e){dbg('dump lỗi: '+e.message)}}
+async function usbDiag(){
+ showCon();if(via!=='usb')throw new Error('Cần kết nối USB để chẩn đoán thiết bị');
+ await raw("import os\nprint('[DEV]',os.uname())\nprint('[DEV] files',os.listdir())\nfor n in ('boot.py','main.py','app.py','ble_repl.py'):\n try:\n  t=open(n).read()\n  print('[DEV]',n,len(t),repr(t[:60]),'| loader moi' if 'beat = time' in t else '')\n except OSError:\n  print('[DEV]',n,'khong co')\nif 'main.py' in os.listdir():\n print('[DEV] boot.py day du:',repr(open('boot.py').read()) if 'boot.py' in os.listdir() else '-')\nimport bluetooth\nprint('[DEV] ble active:',bluetooth.BLE().active())",false)}
+async function bleDiag(){
+ showCon();if(via!=='ble')throw new Error('Hãy bấm nút BLE kết nối trước rồi chẩn đoán');
+ const L=m=>log('[BLE] '+m+'\n');
+ L('Thiết bị: '+(bleDev.name||'?')+' - GATT '+(bleDev.gatt.connected?'đang kết nối':'ĐÃ NGẮT')+' - gói ghi '+bleChunk+' byte');
+ for(const sv of await bleDev.gatt.getPrimaryServices()){L('Service '+sv.uuid);
+  for(const c of await sv.getCharacteristics()){const p=c.properties;L('  '+c.uuid+' ['+['read','write','writeWithoutResponse','notify'].filter(k=>p[k]).join(', ')+']')}}
+ lastRx='';await send('\x03\x03');await sleep(600);await send("print('DAT-OK', 1+1)\r");await sleep(900);
+ L(lastRx.indexOf('DAT-OK 2')>=0?'OK: REPL qua BLE hoạt động, có thể chạy/nạp không cần reset.':'Mạch không trả lời REPL. Cài lại loader qua USB (⚙ → Cài loader BLE) hoặc nhấn EN rồi kết nối lại trong 6 giây. Dữ liệu nhận được: '+JSON.stringify(lastRx))}
+async function instLoader(){if(via!=='usb')throw new Error('Cần kết nối USB để cài loader');
+ await raw(CLEAN+"try:\n if open('app.py').read(20).startswith('# DAT-ROBO-LOADER'): os.remove('app.py')\nexcept OSError:\n pass\nf=open('main.py','w')\nf.write("+JSON.stringify(LOADER)+")\nf.close()\nimport machine\nmachine.reset()",false);log('\n[Đã cài loader BLE, thiết bị khởi động lại]\n')}
+async function bleRename(v){v=v.trim();if(!v||enc.encode(v).length>20)throw new Error('Tên Bluetooth phải dài 1-20 byte');
+ if(via==='usb'){await raw("f=open('ble_name.txt','w')\nf.write("+JSON.stringify(v)+")\nf.close()\nimport machine\nmachine.reset()",false)}
+ else if(via==='ble'){await raw("f=open('ble_name.txt','w')\nf.write("+JSON.stringify(v)+")\nf.close()\nimport machine\nmachine.reset()",false)}
+ else throw new Error('Cần kết nối USB hoặc BLE để đổi tên');
+ log('\n[Đã đặt tên Bluetooth "'+v+'", thiết bị khởi động lại. Quét lại để thấy tên mới]\n')}
+const openBleName=()=>askName('Tên Bluetooth của thiết bị (tối đa 20 ký tự)','DAT-ROBO',v=>guard(()=>bleRename(v))(),'Đặt tên');
+$('bRun').onclick=guard(()=>runCode($('py').value,false));$('bStop').onclick=guard(()=>send('\x03\x03'));
+$('cin').onkeydown=guard(async e=>{if(e.key==='Enter'){await send($('cin').value+'\r\n');$('cin').value=''}});
+$('bClr').onclick=()=>$('con').textContent='';
+$('conh').onpointerdown=e=>{e.preventDefault();const h=$('conh'),y0=e.clientY,h0=$('conp').offsetHeight;h.setPointerCapture(e.pointerId);
+ h.onpointermove=m=>{$('conp').style.height=Math.max(90,Math.min(innerHeight*.75,h0+y0-m.clientY))+'px';Blockly.svgResize(ws)};h.onpointerup=()=>{h.onpointermove=null}};
+const showCon=()=>{$('conp').classList.add('show');$('bCon').textContent='Console ▼';setTimeout(()=>Blockly.svgResize(ws),30)};
+$('bCon').onclick=()=>{const p=$('conp');p.classList.toggle('show');$('bCon').textContent=p.classList.contains('show')?'Console ▼':'Console ▲';setTimeout(()=>Blockly.svgResize(ws),30)};
+async function usbClose(){try{await usbReader.cancel()}catch(e){}await sleep(200);try{writer.releaseLock()}catch(e){}try{await usbPort.close()}catch(e){}via=null;status()}
+function openFw(){const d=document.createElement('div');
+ d.innerHTML='<p style="margin:0 0 10px">Tải file firmware <b>.bin</b> tại micropython.org/download (chọn đúng dòng chip), rồi chọn file bên dưới.</p>';
+ const c=document.createElement('select');c.className='fi';[['ESP32 (nạp tại 0x1000)','4096'],['ESP32-S2 (0x1000)','4096'],['ESP32-S3 (0x0)','0'],['ESP32-C3 (0x0)','0']].forEach(([t,v])=>{const o=document.createElement('option');o.textContent=t;o.value=v;c.appendChild(o)});
+ const f=document.createElement('input');f.type='file';f.accept='.bin';f.className='fi';
+ const l=document.createElement('label'),e=document.createElement('input');e.type='checkbox';e.checked=true;l.append(e,' Xoá toàn bộ flash trước khi nạp (mất chương trình cũ)');
+ const pr=document.createElement('div');pr.className='pr';const bar=document.createElement('i');pr.appendChild(bar);
+ const msg=document.createElement('div');msg.className='er';msg.style.color='#475569';d.append(c,f,l,pr,msg);
+ modal('Nạp firmware MicroPython',d,()=>{if(!f.files[0]){msg.textContent='Hãy chọn file .bin';return false}
+  (async()=>{try{showCon();if(via==='usb')await usbClose();msg.style.color='#475569';msg.textContent='Chọn cổng COM của ESP32...';
+   const{ESPLoader,Transport}=await import('https://cdn.jsdelivr.net/npm/esptool-js@0.5.4/bundle.js');
+   const tr=new Transport(await navigator.serial.requestPort(),true);
+   const ld=new ESPLoader({transport:tr,baudrate:460800,romBaudrate:115200,terminal:{clean(){},writeLine:t=>log(t+'\n'),write:t=>log(t)}});
+   msg.textContent='Đang kết nối chip...';await ld.main();
+   const u=new Uint8Array(await f.files[0].arrayBuffer());let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+   await ld.writeFlash({fileArray:[{data:s,address:+c.value}],flashSize:'keep',flashMode:'keep',flashFreq:'keep',eraseAll:e.checked,compress:true,
+    reportProgress:(i,w,t)=>{bar.style.width=(w/t*100)+'%';msg.textContent='Đang nạp... '+Math.round(w/t*100)+'%'}});
+   await ld.after();await tr.disconnect();bar.style.width='100%';msg.textContent='Xong! Nhấn nút reset trên board rồi bấm Kết nối USB.'}
+  catch(err){msg.style.color='#dc2626';msg.textContent='Lỗi: '+err.message}})();return false},'Bắt đầu nạp')}
+
+/* ===== Bảng điều khiển ===== */
+let W=[],run=false;const dash=$('dash');
+const DEF={btn:{label:'Nút nhấn',cmd:'down',up:'up',w:170,h:100},sw:{label:'Công tắc',cmd:'on',up:'off',w:150,h:110},sl:{label:'Thanh trượt',cmd:'',w:280,h:90},slv:{label:'Thanh dọc',cmd:'',w:100,h:280},
+ joy:{label:'Joystick',cmd:'',w:230,h:230},dp:{label:'Điều hướng',cmd:'U,D,L,R',up:'S',w:230,h:230},abcd:{label:'Nút A B C D',cmd:'a,b,c,d',up:'S',w:230,h:230}};
+/* Sự kiện của từng loại: [tên, nhãn menu, tham số hàm, biểu thức đối số] */
+let wid=0;
+/* Chương trình mặc định (dạng block) cho D-pad và joystick: hiện sẵn trong khung soạn, dùng khi bạn chưa sửa */
+const sh=n=>({shadow:{type:'math_number',fields:{NUM:n}}}),sv=()=>({block:{type:'ctl_value',fields:{V:'spd'}}});
+const mvb=(d,spd)=>({type:'xe_move',fields:{DIR:d},inputs:{SPD:spd}});
+const wrap=b=>({blocks:{languageVersion:0,blocks:[{...b,x:30,y:30}]}});
+const cmp=(v,op,n)=>({block:{type:'logic_compare',fields:{OP:op},inputs:{A:{block:{type:'ctl_value',fields:{V:v}}},B:{block:{type:'math_number',fields:{NUM:n}}}}}});
+const DEFB={dp:{U:wrap(mvb('F',sh(100))),D:wrap(mvb('B',sh(100))),L:wrap(mvb('L',sh(100))),R:wrap(mvb('R',sh(100))),S:wrap(mvb('S',sh(0)))},
+ joy:{move:wrap({type:'xe_joystick',inputs:{X:{block:{type:'ctl_value',fields:{V:'jx'}}},Y:{block:{type:'ctl_value',fields:{V:'jy'}}}}})}};
+const EV={btn:[['down','Code khi bấm'],['up','Code khi nhả']],sw:[['on','Code khi bật'],['off','Code khi tắt']],
+ sl:[['chg','Code khi giá trị đổi','val','int(p)']],slv:[['chg','Code khi giá trị đổi','val','int(p)']],joy:[['move','Code khi di chuyển','jx, jy, spd','*map(int,p.split(","))']],
+ dp:[['U','Code khi nhấn lên'],['D','Code khi nhấn xuống'],['L','Code khi nhấn trái'],['R','Code khi nhấn phải'],['S','Code khi nhả']],
+ abcd:[['a','Code khi nhấn A'],['b','Code khi nhấn B'],['c','Code khi nhấn C'],['d','Code khi nhấn D'],['S','Code khi nhả']]};
+function ctxMenu(w,ev){showMenu([...EV[w.type].map(([k,t])=>[t,()=>openEd(w,k,t)]),
+ ['Đổi tên',()=>askName('Đổi tên thành phần',w.label,v=>{w.label=v;renderDash()})],
+ ['Xoá',()=>{W=W.filter(x=>x!==w);renderDash();gen()},'del']],ev.clientX,ev.clientY)}
+function openEd(w,k,t){$('edT').textContent=w.label+' - '+t;$('ed').style.display='block';
+ if(!ed)ed=Blockly.inject('edW',{toolbox:TOOLBOX,theme:THEME,renderer:'zelos',media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
+ Blockly.svgResize(ed);ed.clear();const s=(w.code&&w.code[k])?w.code[k]:(DEFB[w.type]&&DEFB[w.type][k]&&W.find(x=>x.type===w.type)===w?DEFB[w.type][k]:null);if(s&&s.blocks)Blockly.serialization.workspaces.load(s,ed);
+ cur=ed;edTarget=[w,k];layoutDash();setTimeout(()=>Blockly.svgResize(ed),30)}
+$('edOk').onclick=()=>{const[w,k]=edTarget;(w.code=w.code||{})[k]=ed.getAllBlocks(false).length?Blockly.serialization.workspaces.save(ed):{empty:1};
+ $('ed').style.display='none';ed.getToolbox().clearSelection();cur=ws;layoutDash();gen()};
+const NAMES={btn:'Nút nhấn',sw:'Công tắc',sl:'Thanh trượt',slv:'Thanh dọc',joy:'Joystick',dp:'Nút điều hướng',abcd:'Nút A B C D'};
+const cmd=c=>c&&guard(()=>send(c+'\n'))();
+function renderDash(){W.forEach(w=>{if(w.type==='joy'||w.type==='dp'||w.type==='abcd')w.w=w.h=Math.max(w.w,w.h)});dash.querySelectorAll('.w').forEach(x=>x.remove());dash.classList.toggle('edit',!run);$('add').style.display=run?'none':'block';
+ W.forEach(w=>{const cmd=c=>guard(()=>send(w.id+':'+c+'\n'))();const e=document.createElement('div');e.className='w'+((w.h>w.w||w.type==='slv')?' v':'');
+  Object.assign(e.style,{left:w.x+'px',top:w.y+'px',width:w.w+'px',height:w.h+'px',resize:(run||w.type==='joy'||w.type==='dp'||w.type==='abcd')?'none':'both'});
+  if(w.type!=='btn')e.innerHTML=`<small>${w.label}</small>`;
+  if(w.type==='btn'){const b=document.createElement('button');b.className='btn';b.textContent=w.label;
+   b.onpointerdown=()=>cmd(w.cmd);b.onpointerup=b.onpointerleave=()=>cmd(w.up);e.appendChild(b)}
+  if(w.type==='sw'){const s=document.createElement('div');s.className='sw';s.innerHTML='<i></i>';s.onclick=()=>{s.classList.toggle('on');cmd(s.classList.contains('on')?w.cmd:w.up)};e.appendChild(s)}
+  if(w.type==='sl'||w.type==='slv'){const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.value=0;r.oninput=()=>cmd(w.cmd+r.value);e.appendChild(r)}
+  if(w.type==='joy'){const jw=document.createElement('div');jw.className='jw';
+   const ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg'),dots=[];sv.setAttribute('viewBox','0 0 100 100');
+   for(let i=0;i<9;i++){const a=(148-98/8*i)*Math.PI/180,c=document.createElementNS(ns,'circle');   /* 9 chấm trên cung tròn, nhỏ dần về một đầu */
+    c.setAttribute('cx',50+46*Math.cos(a));c.setAttribute('cy',50-46*Math.sin(a));c.setAttribute('r',1.1+i*.43);c.setAttribute('fill','#94a3b8');sv.appendChild(c);dots.push(c)}
+   const lit=v=>dots.forEach((c,i)=>c.setAttribute('fill',v>i*100/9?'#f97316':'#94a3b8'));
+   const j=document.createElement('div');j.className='joy';const k=document.createElement('i');
+   k.innerHTML='<svg viewBox="0 0 100 100"><path fill="#2a3b5c" d="M50 12L62 24H38zM50 88L62 76H38zM12 50L24 38V62zM88 50L76 38V62z"/><circle cx="50" cy="50" r="6" fill="#d6e8f2"/></svg>';
+   j.appendChild(k);jw.append(sv,j);let t=0;
+   const mv=ev=>{const r=j.getBoundingClientRect(),R=r.width/2,L=R*.6;let dx=ev.clientX-r.left-R,dy=ev.clientY-r.top-R;const d=Math.hypot(dx,dy);if(d>L){dx*=L/d;dy*=L/d}
+    const x=Math.round(dx/L*100),y=Math.round(-dy/L*100),v=Math.min(100,Math.round(Math.hypot(dx,dy)/L*100));   /* càng ra rìa càng nhanh */
+    k.style.left=(50+dx/R*50-22)+'%';k.style.top=(50+dy/R*50-22)+'%';lit(v);
+    if(Date.now()-t>80){t=Date.now();cmd(w.cmd+x+','+y+','+v)}};
+   j.onpointerdown=ev=>{j.setPointerCapture(ev.pointerId);mv(ev);j.onpointermove=mv};
+   j.onpointerup=()=>{j.onpointermove=null;k.style.left=k.style.top='28%';lit(0);cmd(w.cmd+'0,0,0')};e.appendChild(jw)}
+  if(w.type==='dp'||w.type==='abcd'){const g=document.createElement('div');g.className='dp';const cs=w.cmd.split(',');
+   [[0,'1/2'],[1,'3/2'],[2,'2/1'],[3,'2/3']].forEach(([i,pos])=>{const b=document.createElement('button');const[r,c]=pos.split('/');b.style.gridRow=r;b.style.gridColumn=c;if(w.type==='abcd'){b.textContent=cs[i].toUpperCase();b.style.cssText+=';color:#fff;font-weight:700;font-size:22px;border-radius:50%'}
+    b.onpointerdown=()=>cmd(cs[i]);b.onpointerup=b.onpointerleave=()=>cmd(w.up);g.appendChild(b)});e.appendChild(g)}
+  e.onpointerdown=ev=>{if(run||(ev.offsetX>e.clientWidth-20&&ev.offsetY>e.clientHeight-20))return;const ox=ev.clientX-w.x,oy=ev.clientY-w.y;e.setPointerCapture(ev.pointerId);
+   e.onpointermove=m=>{w.x=Math.round(Math.max(0,m.clientX-ox)/20)*20;w.y=Math.round(Math.max(0,m.clientY-oy)/20)*20;e.style.left=w.x+'px';e.style.top=w.y+'px'};e.onpointerup=()=>{e.onpointermove=null;saveAuto()}};
+  if(w.type==='joy'||w.type==='dp'||w.type==='abcd'){   /* hình vuông: tay nắm riêng ở góc dưới phải, bám theo mốc lưới */
+   if(!run){const rz=document.createElement('div');rz.className='rz';
+    rz.onpointerdown=ev=>{ev.stopPropagation();ev.preventDefault();rz.setPointerCapture(ev.pointerId);const x0=ev.clientX,y0=ev.clientY,s0=w.w;
+     rz.onpointermove=m=>{const z=Math.max(120,Math.round((s0+((m.clientX-x0)+(m.clientY-y0))/2)/20)*20);w.w=w.h=z;e.style.width=e.style.height=z+'px'};
+     rz.onpointerup=()=>{rz.onpointermove=null;saveAuto()}};e.appendChild(rz)}}
+  else new ResizeObserver(()=>{if(run||!e.clientWidth)return;w.w=e.offsetWidth;w.h=e.offsetHeight;e.classList.toggle('v',w.type==='slv'||w.h>w.w)}).observe(e);
+  e.oncontextmenu=ev=>{ev.preventDefault();if(run)return;return ctxMenu(w,ev)};e.ondblclick=ev=>{if(!run)ctxMenu(w,ev)};   /* chạm đúp để mở menu trên cảm ứng */
+  dash.appendChild(e)});saveAuto()}
+const SV=x=>'<svg viewBox="0 0 80 80">'+x+'</svg>',K='<rect fill="#111c2b" rx="6" ';
+const THUMB={btn:SV('<rect x="6" y="22" width="68" height="36" rx="18" fill="#0284c7" stroke="#38bdf8" stroke-width="4"/>'),
+ sw:SV('<rect x="12" y="28" width="56" height="26" rx="13" fill="#94a3b8"/><circle cx="25" cy="41" r="10" fill="#fff"/>'),
+ sl:SV('<rect x="8" y="37" width="64" height="6" rx="3" fill="#94a3b8"/><rect x="34" y="27" width="12" height="26" rx="4" fill="#0ea5e9"/>'),
+ slv:SV('<rect x="37" y="8" width="6" height="64" rx="3" fill="#94a3b8"/><rect x="27" y="34" width="26" height="12" rx="4" fill="#0ea5e9"/>'),
+ joy:SV('<circle cx="40" cy="40" r="34" fill="#111c2b"/><circle cx="40" cy="40" r="15" fill="#aab4bc"/>'),
+ abcd:SV('<circle cx="40" cy="40" r="36" fill="#cbd5e1"/><circle cx="40" cy="16" r="11" fill="#111c2b"/><circle cx="40" cy="64" r="11" fill="#111c2b"/><circle cx="16" cy="40" r="11" fill="#111c2b"/><circle cx="64" cy="40" r="11" fill="#111c2b"/>'),
+ dp:SV('<circle cx="40" cy="40" r="36" fill="#cbd5e1"/>'+K+'x="28" y="6" width="24" height="26"/>'+K+'x="28" y="48" width="24" height="26"/>'+K+'x="6" y="28" width="26" height="24"/>'+K+'x="48" y="28" width="26" height="24"/>')};
+$('add').onclick=()=>{const p=$('pick');p.innerHTML='';Object.keys(THUMB).forEach(t=>{const b=document.createElement('button');b.title=NAMES[t];b.innerHTML=THUMB[t];
+ b.onclick=()=>{p.style.display='none';W.push({id:'w'+(++wid),type:t,...DEF[t],code:{},x:100+W.length*20,y:80+W.length*20});renderDash()};p.appendChild(b)});p.style.display='grid'};
+let dashLoading=false;
+async function startDashProgram(){
+ if(!run||!via||dashLoading)return;
+ const code=$('py').value;
+ if(!code.trim())throw new Error('Chưa có chương trình. Hãy tạo block hoặc nhập mã Python trước.');
+ dashLoading=true;
+ try{
+  log('\n[Đang khởi chạy chương trình điều khiển trên ESP32…]\n');
+  await runCode(code,false);
+  if(run)log('[ESP32 đã sẵn sàng nhận sự kiện điều khiển]\n');
+ }finally{dashLoading=false}
+}
+$('dPlay').onclick=guard(async()=>{
+ run=!run;
+ $('dPlay').textContent=run?'■':'▶';
+ $('dPlay').classList.toggle('on',run);
+ renderDash();
+ if(run){
+  if(via==='usb'||via==='ble')await startDashProgram();
+  else log('\n[Đang ở chế độ điều khiển. Hãy kết nối ESP32 để bắt đầu]\n');
+ }else log('\n[Đã thoát chế độ điều khiển; chương trình trên ESP32 không bị dừng]\n');
+});
+let M='b';
+function layoutDash(){$('main').classList.toggle('dm',M!=='b'&&$('ed').style.display!=='block')}
+function mode(m){M=m;$('top').classList.toggle('top-compact',m==='d'||m==='i');dash.classList.toggle('show',m==='d');$('iot').classList.toggle('show',m==='i');$('pyv').classList.toggle('show',m==='p');$('runControls').hidden=!(m==='b'||m==='p');
+ ['b','p','d','i'].forEach(k=>$('m'+k.toUpperCase()).classList.toggle('on',k===m));
+ Blockly.hideChaff();   /* đóng hộp chọn, menu, flyout nằm ngoài vùng Blockly */
+ ws.getInjectionDiv().style.visibility=m==='b'?'visible':'hidden';   /* ẩn cả nút zoom, thùng rác của Blockly */
+ if(m!=='b')ws.getToolbox().clearSelection();
+ layoutDash();if(m==='b')setTimeout(()=>Blockly.svgResize(ws),30)}
+['b','p','d','i'].forEach(k=>$('m'+k.toUpperCase()).onclick=()=>mode(k));
+
+/* ===== Dự án: lưu / mở ===== */
+$('bDl').onclick=()=>{const s=JSON.stringify({version:2,name:$('name').value,blocks:Blockly.serialization.workspaces.save(ws),dash:W,iot:IW,libs:LIBS,py:$('py').value,manual:$('manual').checked,mas:MAS,settings:{iot:IC}},null,2);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=($('name').value||'untitled')+'.json';a.click()};
+$('bOpen').onclick=()=>$('fOpen').click();
+$('fOpen').onchange=async e=>{try{const f=e.target.files[0],d=JSON.parse(await f.text());
+ const incoming=Array.isArray(d.libs)?d.libs.filter(l=>l&&typeof l==='object'&&typeof l.code==='string'):[];if(incoming.length){LIBS=[...LIBS.filter(l=>!incoming.some(x=>x.name===l.name)),...incoming];saveLibs();const libErr=applyLibs();if(libErr)log('[Thư viện] '+libErr+'\n')}const miss=(d.libs||[]).filter(l=>typeof l==='string').filter(n=>!LIBS.some(l=>l.name===n));if(miss.length){ask('Dự án cần thư viện chưa cài: '+miss.join(', ')+'. Hãy cài thư viện rồi mở lại.','OK',()=>{});e.target.value='';return}
+ Blockly.serialization.workspaces.load(d.blocks,ws);if(d.mas){Object.assign(MAS,d.mas);masShow()}W=d.dash||[];wid=Math.max(0,...W.map(w=>+w.id.slice(1)));IW=d.iot||[];iwid=Math.max(0,...IW.map(w=>+w.id.slice(1)));renderIot();$('manual').checked=!!d.manual;$('name').value=d.name||f.name.replace(/\.json$/,'');if(d.settings&&d.settings.iot)IC={...IC,...d.settings.iot};renderDash();$('manual').checked?$('py').value=d.py:gen();saveAuto()}
+ catch(x){ask('File dự án không hợp lệ','OK',()=>{})}e.target.value=''};
+
+/* ===== Trình soạn Python: số dòng + tô màu cú pháp (textarea trong suốt đặt trên lớp tô màu) ===== */
+const PY=$('py'),vd=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
+const RX=/(#.*)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|\b(and|as|assert|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b|\b(True|False|None|print|len|range|int|str|float|abs|min|max|bool|self)\b|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)(?=\()/g;
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(){const v=PY.value;let o='',i=0,m;RX.lastIndex=0;
+ while((m=RX.exec(v))){o+=esc(v.slice(i,m.index));const t=esc(m[0]);
+  o+=m[1]?`<i style="color:#94a3b8;font-style:italic">${t}</i>`:m[2]?`<i style="color:#16a34a">${t}</i>`:m[3]?`<i style="color:#7c3aed;font-weight:600">${t}</i>`:m[4]?`<i style="color:#0891b2">${t}</i>`:m[5]?`<i style="color:#d97706">${t}</i>`:`<i style="color:#2563eb">${t}</i>`;i=m.index+m[0].length}
+ $('pyh').innerHTML=o+esc(v.slice(i))+'\n';$('pyn').textContent=Array.from({length:v.split('\n').length},(_,k)=>k+1).join('\n')}
+Object.defineProperty(PY,'value',{get(){return vd.get.call(this)},set(v){vd.set.call(this,v);hl()}});   /* mọi lần gán mã đều tự tô màu lại */
+PY.oninput=()=>{hl();saveAuto()};PY.onscroll=()=>{$('pyh').scrollTop=PY.scrollTop;$('pyh').scrollLeft=PY.scrollLeft;$('pyn').scrollTop=PY.scrollTop};
+PY.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();PY.setRangeText('  ',PY.selectionStart,PY.selectionEnd,'end');hl()}};
+/* ===== Dashboard IoT: đồng hồ, biểu đồ, giá trị, công tắc. Nguồn: thiết bị (tên=số), MQTT WebSocket, Firebase ===== */
+const iot=$('iot');let IW=[],irun=false,iwid=0,IC={},IST={},UPD={},mq=null,poll=null,wpoll=null,tmr=[];
+try{IC=JSON.parse(localStorage.getItem('datrobo_iot')||'{}')}catch(e){IC={}}
+const ITYPES={gauge:{label:'Đồng hồ',w:240,h:180,min:0,max:100,unit:''},trend:{label:'Biểu đồ',w:380,h:230,min:0,max:100,unit:'',mode:'cov',iv:5,win:300},val:{label:'Giá trị',w:200,h:120,min:0,max:100,unit:''},sw:{label:'Công tắc',w:180,h:120,onv:'1',offv:'0'},btn:{label:'Nút nhấn',w:180,h:110,onv:'1',offv:'0'},
+ rgb:{label:'Đèn RGB',w:220,h:150,fmt:'hex'},weather:{label:'Thời tiết',w:270,h:170,src:'api',lat:10.82,lon:106.63,unit:'°C'}};
+const ITH={gauge:SV('<path d="M10 62A40 40 0 0 1 90 62" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/><path d="M10 62A40 40 0 0 1 58 24" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round"/>'),
+ trend:SV('<polyline points="6,60 22,40 36,50 52,22 66,34 76,14" fill="none" stroke="#0ea5e9" stroke-width="5" stroke-linejoin="round"/>'),
+ val:SV('<text x="40" y="52" font-size="34" text-anchor="middle" font-weight="700" fill="#0f172a">25</text>'),sw:THUMB.sw,btn:THUMB.btn,
+ rgb:SV('<circle cx="32" cy="34" r="20" fill="#ef4444" fill-opacity=".8"/><circle cx="48" cy="34" r="20" fill="#22c55e" fill-opacity=".8"/><circle cx="40" cy="50" r="20" fill="#3b82f6" fill-opacity=".8"/>'),
+ weather:SV('<circle cx="30" cy="28" r="12" fill="#f59e0b"/><path d="M24 60h38a11 11 0 0 0 0-22 16 16 0 0 0-30 4 9 9 0 0 0-8 18z" fill="#94a3b8"/>')};
+const fbUrl=p=>(IC.fbUrl||'').replace(/\/$/,'')+'/'+p.replace(/^\//,'')+'.json'+(IC.fbAuth?'?auth='+encodeURIComponent(IC.fbAuth):'');
+const SCOL=['#0ea5e9','#f97316','#22c55e','#a855f7','#ef4444','#14b8a6'];
+const tser=w=>w.series&&w.series.length?w.series:[{key:w.key||'',label:'',color:w.color||SCOL[0]}];
+const wkeys=w=>w.type==='trend'?tser(w).map(x=>x.key).filter(Boolean):w.type==='weather'?[w.key,w.key2].filter(Boolean):(w.key?[w.key]:[]);
+function tpush(st,key,v,t,force){st.s=st.s||{};const a=st.s[key]||(st.s[key]={cur:null,h:[]});a.cur=v;const h=a.h;
+ if(force||!h.length||h[h.length-1][1]!==v)h.push([t,v]);const lim=t-86400000;while(h.length>5000||(h.length&&h[0][0]<lim))h.shift()}
+function iotIn(src,key,val){IW.forEach(w=>{if((w.src||'dev')!==src)return;const st=IST[w.id]||(IST[w.id]={v:null,h:[],x:{}}),n=parseFloat(val);
+ if(w.type==='weather'){const f=key===w.key?'t':key===w.key2?'h':null;if(!f)return;st.x[f]=isNaN(n)?null:n;if(UPD[w.id])UPD[w.id]();return}
+ if(w.type==='trend'){if(!tser(w).some(x=>x.key&&x.key===key)||isNaN(n))return;const t=Date.now();if((w.mode||'cov')==='cov')tpush(st,key,n,t);else{st.s=st.s||{};(st.s[key]||(st.s[key]={cur:null,h:[]})).cur=n}if(UPD[w.id])UPD[w.id]();return}
+ if(w.key!==key)return;const str=w.type==='sw'||w.type==='rgb';st.v=str?String(val):(isNaN(n)?null:n);
+ if(st.v!=null&&!str){st.h.push(st.v);if(st.h.length>60)st.h.shift()}if(UPD[w.id])UPD[w.id]()})}
+const WMO=c=>c===0?'Trời quang':c<=3?'Có mây':c<=48?'Sương mù':c<=57?'Mưa phùn':c<=67?'Mưa':c<=77?'Tuyết':c<=82?'Mưa rào':'Giông bão';
+function wfetch(w){fetch('https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(w.lat)+'&longitude='+encodeURIComponent(w.lon)+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code')
+ .then(r=>r.json()).then(j=>{const c=j.current,st=IST[w.id]||(IST[w.id]={v:null,h:[],x:{}});st.x={t:c.temperature_2m,h:c.relative_humidity_2m,w:c.wind_speed_10m,c:WMO(c.weather_code)};if(UPD[w.id])UPD[w.id]()})
+ .catch(e=>log('[Thời tiết] '+e.message+'\n'))}
+const toHex=v=>{if(v==null)return '';v=String(v).trim();if(/^#[0-9a-f]{6}$/i.test(v))return v.toLowerCase();const m=v.match(/^(\d+)\s*,\s*(\d+)\s*,\s*(\d+)$/);return m?'#'+[m[1],m[2],m[3]].map(x=>Math.min(255,+x).toString(16).padStart(2,'0')).join(''):''};
+function iotOut(w,val){if(!w.key)return;const src=w.src||'dev';
+ if(src==='dev')guard(()=>send(w.key+'='+val+'\n'))();
+ else if(src==='mqtt'&&mq)mq.publish(w.key,String(val));
+ else if(src==='fb')fetch(fbUrl(w.key),{method:'PUT',body:JSON.stringify(isNaN(val)?val:+val)}).catch(e=>log('[Firebase] '+e.message+'\n'))}
+function iotStop(){tmr.forEach(clearInterval);tmr=[];clearInterval(poll);poll=null;clearInterval(wpoll);wpoll=null;if(mq){try{mq.end(true)}catch(e){}mq=null}}
+async function iotStart(){iotStop();
+ IW.filter(w=>w.type==='trend'&&(w.mode||'cov')==='interval').forEach(w=>tmr.push(setInterval(()=>{const st=IST[w.id];if(!st||!st.s)return;const t=Date.now();Object.keys(st.s).forEach(k=>{if(st.s[k].cur!=null)tpush(st,k,st.s[k].cur,t,true)});if(UPD[w.id])UPD[w.id]()},Math.max(1,w.iv||5)*1000)));
+ tmr.push(setInterval(()=>IW.forEach(w=>{if(w.type==='trend'&&UPD[w.id])UPD[w.id]()}),1000));
+const wa=IW.filter(w=>w.type==='weather'&&w.src==='api');if(wa.length){wa.forEach(wfetch);wpoll=setInterval(()=>wa.forEach(wfetch),600000)}
+ const mt=IW.filter(w=>w.src==='mqtt'&&wkeys(w).length),fb=IW.filter(w=>w.src==='fb'&&wkeys(w).length);
+ if(mt.length){try{
+  if(!window.mqtt)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';s.onload=ok;s.onerror=()=>no(new Error('Không tải được thư viện MQTT'));document.head.appendChild(s)});
+  if(!IC.mqttUrl)throw new Error('Chưa nhập địa chỉ MQTT WebSocket (⚙ → Cấu hình IoT)');
+  mq=mqtt.connect(IC.mqttUrl,{username:IC.mqttUser||undefined,password:IC.mqttPass||undefined});
+  mq.on('connect',()=>{$('st').textContent='MQTT đã kết nối';mt.forEach(w=>wkeys(w).forEach(k=>mq.subscribe(k)))});
+  mq.on('message',(t,m)=>iotIn('mqtt',t,m.toString()));mq.on('error',e=>log('[MQTT] '+e.message+'\n'))}catch(e){log('[Lỗi] '+e.message+'\n');showCon()}}
+ if(fb.length){if(!IC.fbUrl){log('[Lỗi] Chưa nhập Firebase URL (⚙ → Cấu hình IoT)\n');showCon()}
+  else{const tick=()=>fb.forEach(w=>wkeys(w).forEach(k=>fetch(fbUrl(k)).then(r=>r.json()).then(v=>{if(v!==null)iotIn('fb',k,v)}).catch(e=>log('[Firebase] '+e.message+'\n'))));tick();poll=setInterval(tick,2000)}}}
+const fld=(t,el)=>{const l=document.createElement('label');l.style.cssText='display:block;margin-bottom:8px;font-size:13px';l.append(t,el);return l};
+const mkIn=(v,ph)=>{const i=document.createElement('input');i.className='fi';i.value=v==null?'':v;i.placeholder=ph||'';return i};
+function serEd(w){const box=document.createElement('div'),ss=tser(w).map(x=>({...x}));
+ const draw=()=>{box.innerHTML='';ss.forEach((q,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;margin-bottom:6px;align-items:center';
+  const k=mkIn(q.key,'Khoá / chủ đề / đường dẫn'),n=mkIn(q.label,'Tên hiển thị'),c=document.createElement('input');c.type='color';c.value=q.color||SCOL[i%SCOL.length];
+  k.style.marginBottom=n.style.marginBottom='0';k.oninput=()=>q.key=k.value.trim();n.oninput=()=>q.label=n.value;c.oninput=()=>q.color=c.value;
+  const x=document.createElement('button');x.textContent='✕';x.style.cssText='background:#fee2e2;color:#b91c1c;border-radius:6px;padding:6px 10px;flex:none';x.onclick=()=>{ss.splice(i,1);draw()};
+  r.append(k,n,c,x);box.appendChild(r)});
+  const a=document.createElement('button');a.textContent='+ Thêm biến';a.style.cssText='background:#e2e8f0;border-radius:6px;padding:6px 12px';a.onclick=()=>{if(ss.length<6){ss.push({key:'',label:'',color:SCOL[ss.length%SCOL.length]});draw()}};box.appendChild(a)};
+ draw();return{el:box,get:()=>ss.filter(q=>q.key)}}
+function iotCfgW(w){const d=document.createElement('div'),sel=(o,v)=>{const x=document.createElement('select');x.className='fi';o.forEach(([k,t])=>{const e=document.createElement('option');e.value=k;e.textContent=t;x.appendChild(e)});x.value=v;return x};
+ const wt=w.type==='weather',two=w.type==='sw'||w.type==='btn';
+ const srcs=[['dev','Thiết bị (USB/Bluetooth): dòng tên=giá trị'],['mqtt','MQTT (WebSocket)'],['fb','Firebase Realtime Database']];if(wt)srcs.unshift(['api','API thời tiết (Open-Meteo, không cần khoá)']);
+ const src=sel(srcs,w.src||'dev'),key=mkIn(w.key,''),key2=mkIn(w.key2,''),mn=mkIn(w.min),mx=mkIn(w.max),un=mkIn(w.unit,'Ví dụ: °C'),on=mkIn(w.onv),off=mkIn(w.offv),lat=mkIn(w.lat),lon=mkIn(w.lon),
+  fmt=sel([['hex','Mã màu #rrggbb'],['rgb','Ba số r,g,b (0-255)']],w.fmt||'hex');
+ const col=document.createElement('input');col.type='color';col.value=w.color||'#0ea5e9';const cc=document.createElement('input');cc.type='checkbox';cc.checked=!!w.color;
+ const lc=document.createElement('label');lc.style.cssText='display:block;margin-bottom:8px;font-size:13px';lc.append(cc,' Màu tuỳ chỉnh ',col);
+ const mode=sel([['cov','Khi giá trị thay đổi (COV)'],['interval','Theo chu kỳ (interval)']],w.mode||'cov'),iv=mkIn(w.iv||5),
+  winS=sel([[60,'1 phút'],[300,'5 phút'],[900,'15 phút'],[3600,'1 giờ'],[21600,'6 giờ'],[86400,'24 giờ']],w.win||300);
+ const col2=document.createElement('input');col2.type='color';col2.value=w.color2||'#f59e0b';
+ const lc2=document.createElement('label');lc2.style.cssText='display:block;margin-bottom:8px;font-size:13px';lc2.append('Màu khi đang nhấn ',col2);
+ let se=null;
+ d.append(fld('Nguồn dữ liệu',src));
+ if(wt)d.append(fld('Vĩ độ (nguồn API)',lat),fld('Kinh độ (nguồn API)',lon),fld('Khoá nhiệt độ (nguồn thiết bị/MQTT/Firebase)',key),fld('Khoá độ ẩm',key2),fld('Đơn vị nhiệt độ',un));
+ else if(w.type==='trend'){se=serEd(w);const L=document.createElement('div');L.style.cssText='font-size:13px;margin-bottom:8px';L.append('Các biến vẽ trên biểu đồ (tối đa 6):',se.el);
+  d.append(L,fld('Cách lấy dữ liệu',mode),fld('Chu kỳ lấy mẫu, giây (chỉ dùng cho kiểu theo chu kỳ)',iv),fld('Khoảng thời gian hiển thị',winS))}
+ else d.append(fld('Khoá / chủ đề / đường dẫn',key));
+ if(two)d.append(fld(w.type==='btn'?'Giá trị khi bấm':'Giá trị khi bật',on),fld(w.type==='btn'?'Giá trị khi nhả':'Giá trị khi tắt',off));
+ else if(w.type==='rgb')d.append(fld('Định dạng gửi đi',fmt));
+ else if(!wt)d.append(fld('Nhỏ nhất (đặt bằng lớn nhất để biểu đồ tự co giãn)',mn),fld('Lớn nhất',mx),fld('Đơn vị',un));
+ if(w.type!=='rgb'&&w.type!=='trend')d.append(lc);
+ if(w.type==='btn')d.append(lc2);
+ modal('Tuỳ chỉnh: '+w.label,d,()=>{w.src=src.value;w.key=key.value.trim();w.key2=key2.value.trim();
+  if(wt){w.lat=lat.value;w.lon=lon.value;w.unit=un.value||'°C'}else if(two){w.onv=on.value;w.offv=off.value}else if(w.type==='rgb')w.fmt=fmt.value;
+  else{w.min=+mn.value||0;w.max=mx.value===''?100:+mx.value;w.unit=un.value}
+  if(w.type==='trend'){w.series=se.get();w.key=(w.series[0]||{}).key||'';w.mode=mode.value;w.iv=Math.max(1,+iv.value||5);w.win=+winS.value}
+  if(w.type==='btn')w.color2=col2.value;
+  if(w.type!=='rgb'&&w.type!=='trend')w.color=cc.checked?col.value:'';delete IST[w.id];renderIot();if(irun)iotStart()},'Lưu')}
+function openIotCfg(){const d=document.createElement('div');
+ const ins=[['mqttUrl','MQTT WebSocket URL','wss://broker.hivemq.com:8884/mqtt'],['mqttUser','MQTT tài khoản (nếu có)',''],['mqttPass','MQTT mật khẩu (nếu có)',''],['fbUrl','Firebase Database URL','https://ten-du-an-default-rtdb.firebaseio.com'],['fbAuth','Firebase token / khoá bí mật (nếu có)','']]
+  .map(([k,l,ph])=>{const i=mkIn(IC[k],ph);if(k==='mqttPass'||k==='fbAuth')i.type='password';d.appendChild(fld(l,i));return[k,i]});
+ const n=document.createElement('p');n.style.cssText='font-size:12px;color:#64748b;margin:0';n.textContent='Thông tin này chỉ lưu trên trình duyệt của bạn, không nằm trong file dự án.';d.appendChild(n);
+ modal('Cấu hình IoT',d,()=>{ins.forEach(([k,i])=>IC[k]=i.value.trim());try{localStorage.setItem('datrobo_iot',JSON.stringify(IC))}catch(e){}},'Lưu')}
+function renderIot(){iot.querySelectorAll('.w').forEach(x=>x.remove());iot.classList.toggle('edit',!irun);$('iadd').style.display=irun?'none':'block';UPD={};
+ IW.forEach(w=>{const e=document.createElement('div');e.className='w';Object.assign(e.style,{left:w.x+'px',top:w.y+'px',width:w.w+'px',height:w.h+'px',resize:irun?'none':'both'});
+  const lab=document.createElement('small');lab.textContent=w.label;e.appendChild(lab);
+  const st=IST[w.id]||(IST[w.id]={v:null,h:[],x:{}}),fr=v=>Math.max(0,Math.min(1,(v-w.min)/((w.max-w.min)||1))),txt=v=>v==null?'--':(Math.round(v*100)/100)+(w.unit?' '+w.unit:'');
+  const box=h=>{const d=document.createElement('div');d.style.cssText='flex:1;width:100%;min-height:0;position:relative';d.innerHTML=h;e.appendChild(d);return d};
+  if(w.type==='val'){const b=document.createElement('b');b.style.fontSize='34px';if(w.color)b.style.color=w.color;e.appendChild(b);UPD[w.id]=()=>b.textContent=txt(st.v)}
+  if(w.type==='gauge'){const d=box('<svg viewBox="0 0 100 70" style="width:100%;height:100%"><path d="M10 62A40 40 0 0 1 90 62" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/><path class="g" d="M10 62A40 40 0 0 1 90 62" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 126"/><text x="50" y="58" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a"></text></svg>');
+   const a=d.querySelector('.g'),t=d.querySelector('text');UPD[w.id]=()=>{const f=st.v==null?0:fr(st.v);a.setAttribute('stroke-dasharray',(f*125.66)+' 126');a.setAttribute('stroke',w.color||'hsl('+(120*(1-f))+',70%,45%)');t.textContent=txt(st.v)}}
+  if(w.type==='trend'){const d=document.createElement('div');d.style.cssText='flex:1;width:100%;min-height:0;display:flex;flex-direction:column;gap:3px';
+   d.innerHTML='<div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;font-size:12px"><div class="lg" style="display:flex;flex-wrap:wrap;gap:2px 10px"></div><select class="wn" style="font-size:12px;flex:none"></select></div><div style="position:relative;flex:1;min-height:0"><svg class="cv" viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:100%;background:#f8fafc;border-radius:6px"></svg><span class="ym" style="position:absolute;left:4px;top:1px;font-size:10px;color:#64748b"></span><span class="yn" style="position:absolute;left:4px;bottom:1px;font-size:10px;color:#64748b"></span><span class="t0" style="position:absolute;left:40px;bottom:1px;font-size:10px;color:#64748b"></span><span style="position:absolute;right:4px;bottom:1px;font-size:10px;color:#64748b">bây giờ</span></div>';
+   e.appendChild(d);const lg=d.querySelector('.lg'),wn=d.querySelector('.wn'),cv=d.querySelector('.cv'),ym=d.querySelector('.ym'),yn=d.querySelector('.yn'),t0e=d.querySelector('.t0');
+   [[60,'1 phút'],[300,'5 phút'],[900,'15 phút'],[3600,'1 giờ'],[21600,'6 giờ'],[86400,'24 giờ']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;wn.appendChild(o)});wn.value=w.win||300;
+   const rd=v=>Math.round(v*100)/100;
+   const draw=()=>{const now=Date.now(),win=(w.win||300)*1000,ts=now-win,ss=tser(w),S=st.s||{},step=(w.mode||'cov')==='cov';
+    const pts=ss.map(q=>{const h=(S[q.key]||{h:[]}).h;let i=h.findIndex(x=>x[0]>=ts);if(i<0)i=h.length;const o=[];if(i>0)o.push([ts,h[i-1][1]]);for(let k=i;k<h.length;k++)o.push(h[k]);if(o.length&&step)o.push([now,o[o.length-1][1]]);return o});
+    let lo=w.min,hi=w.max;if(lo===hi){const all=[].concat(...pts).map(x=>x[1]);if(all.length){lo=Math.min(...all);hi=Math.max(...all);if(lo===hi){lo-=1;hi+=1}}else{lo=0;hi=1}}
+    cv.innerHTML=pts.map((o,si)=>{if(!o.length)return '';const c=ss[si].color||SCOL[si%SCOL.length];let py=0;const q=[];
+     o.forEach((x,k)=>{const X=((x[0]-ts)/win*100).toFixed(2),Y=(38-(Math.max(lo,Math.min(hi,x[1]))-lo)/((hi-lo)||1)*36).toFixed(2);if(step&&k>0)q.push(X+','+py);q.push(X+','+Y);py=Y});
+     return '<polyline points="'+q.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="1.6" vector-effect="non-scaling-stroke"/>'}).join('');
+    lg.innerHTML='';ss.forEach((q,si)=>{const a=S[q.key],sp=document.createElement('span');sp.style.color=q.color||SCOL[si%SCOL.length];sp.textContent='● '+(q.label||q.key||'?')+': '+(a&&a.cur!=null?rd(a.cur):'--')+(w.unit&&ss.length===1?' '+w.unit:'');lg.appendChild(sp)});
+    ym.textContent=rd(hi);yn.textContent=rd(lo);t0e.textContent=new Date(ts).toLocaleTimeString('vi-VN')};
+   wn.onchange=()=>{w.win=+wn.value;draw()};UPD[w.id]=draw}
+  if(w.type==='sw'){const s=document.createElement('div');s.className='sw';s.innerHTML='<i></i>';e.appendChild(s);
+   s.onclick=()=>{if(!irun)return;const on=!s.classList.contains('on');s.classList.toggle('on',on);iotOut(w,on?w.onv:w.offv)};UPD[w.id]=()=>s.classList.toggle('on',String(st.v)===String(w.onv))}
+  if(w.type==='btn'){lab.remove();const b=document.createElement('button');b.className='btn';b.textContent=w.label;if(w.color)b.style.background=w.color;e.appendChild(b);let dn=0;const pr=on=>{b.style.background=on?(w.color2||'#f59e0b'):(w.color||'');b.style.borderColor=on?'#fde68a':''};
+   b.onpointerdown=()=>{if(!irun)return;dn=1;pr(1);iotOut(w,w.onv)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{if(dn){dn=0;pr(0);iotOut(w,w.offv)}}}
+  if(w.type==='rgb'){const c=document.createElement('input');c.type='color';c.style.cssText='width:80%;flex:1;min-height:0;border:0;padding:0;background:none;cursor:pointer';c.value=toHex(st.v)||'#ff8800';e.appendChild(c);let t=0;
+   const send=()=>{if(!irun)return;const o=c.value;iotOut(w,w.fmt==='rgb'?[1,3,5].map(i=>parseInt(o.slice(i,i+2),16)).join(','):o)};
+   c.oninput=()=>{if(Date.now()-t>100){t=Date.now();send()}};c.onchange=send;UPD[w.id]=()=>{const h=toHex(st.v);if(h)c.value=h}}
+  if(w.type==='weather'){const d=box('<div style="display:flex;align-items:center;justify-content:space-around;height:100%"><div style="text-align:center"><b class="t" style="font-size:34px">--</b><div class="c" style="font-size:12px;color:#475569"></div></div><div style="font-size:13px;line-height:1.7"><div class="h"></div><div class="wd"></div></div></div>');
+   const t=d.querySelector('.t'),c=d.querySelector('.c'),h=d.querySelector('.h'),wd=d.querySelector('.wd');if(w.color)t.style.color=w.color;
+   UPD[w.id]=()=>{const x=st.x;t.textContent=x.t==null?'--':Math.round(x.t*10)/10+(w.unit||'°C');c.textContent=x.c||'';h.textContent='Độ ẩm: '+(x.h==null?'--':Math.round(x.h)+'%');wd.textContent=x.w==null?'':'Gió: '+Math.round(x.w)+' km/h'};
+   if(w.src==='api'&&st.x.t==null)wfetch(w)}
+  e.onpointerdown=ev=>{if(irun||(ev.offsetX>e.clientWidth-20&&ev.offsetY>e.clientHeight-20))return;const ox=ev.clientX-w.x,oy=ev.clientY-w.y;e.setPointerCapture(ev.pointerId);
+   e.onpointermove=m=>{w.x=Math.round(Math.max(0,m.clientX-ox)/20)*20;w.y=Math.round(Math.max(0,m.clientY-oy)/20)*20;e.style.left=w.x+'px';e.style.top=w.y+'px'};e.onpointerup=()=>{e.onpointermove=null;saveAuto()}};
+  new ResizeObserver(()=>{if(irun||!e.clientWidth)return;w.w=e.offsetWidth;w.h=e.offsetHeight}).observe(e);
+  const mn=ev=>{ev.preventDefault();if(irun)return;showMenu([['Nguồn dữ liệu...',()=>iotCfgW(w)],['Đổi tên',()=>askName('Đổi tên widget',w.label,v=>{w.label=v;renderIot()})],['Xoá',()=>{IW=IW.filter(x=>x!==w);renderIot()},'del']],ev.clientX,ev.clientY)};
+  e.oncontextmenu=mn;e.ondblclick=mn;iot.appendChild(e);if(UPD[w.id])UPD[w.id]()});saveAuto()}
+$('iPlay').onclick=()=>{irun=!irun;$('iPlay').textContent=irun?'■':'▶';$('iPlay').classList.toggle('on',irun);renderIot();irun?iotStart():iotStop()};
+$('iadd').onclick=()=>{const p=$('ipick');p.innerHTML='';Object.keys(ITYPES).forEach(t=>{const b=document.createElement('button');b.title=ITYPES[t].label;b.innerHTML=ITH[t];
+ b.onclick=()=>{p.style.display='none';IW.push({id:'i'+(++iwid),type:t,src:'dev',key:'',...ITYPES[t],x:100+IW.length*20,y:80+IW.length*20});renderIot()};p.appendChild(b)});p.style.display='grid'};
+addEventListener('pointerdown',e=>{if(!$('ipick').contains(e.target)&&e.target!==$('iadd'))$('ipick').style.display='none'},true);
+/* ===== Nhân vật "hiện thông tin": kéo thả, ẩn/hiện, nói chữ nhận từ thiết bị ===== */
+const MAS={x:null,y:60,on:true},mas=$('mas'),bub=$('bub');let bubT;
+function masPlace(){const B=$('blk');if(MAS.x==null)MAS.x=Math.max(10,B.clientWidth-150);
+ MAS.x=Math.max(0,Math.min(B.clientWidth-84,MAS.x));MAS.y=Math.max(0,Math.min(B.clientHeight-92,MAS.y));
+ mas.style.left=MAS.x+'px';mas.style.top=MAS.y+'px';mas.classList.toggle('r',MAS.x<270)}
+function masShow(){mas.classList.toggle('show',MAS.on);$('masT').classList.toggle('off',!MAS.on);if(!MAS.on)bub.classList.remove('on');masPlace()}
+function say(t){if(!MAS.on)return;bub.textContent=t;bub.classList.add('on');mas.classList.add('talk');masPlace();clearTimeout(bubT);
+ bubT=setTimeout(()=>{bub.classList.remove('on');mas.classList.remove('talk')},8000)}
+$('masT').onclick=()=>{MAS.on=!MAS.on;masShow()};
+mas.onpointerdown=ev=>{ev.preventDefault();mas.setPointerCapture(ev.pointerId);const ox=ev.clientX-MAS.x,oy=ev.clientY-MAS.y;mas.style.cursor='grabbing';
+ mas.onpointermove=m=>{MAS.x=m.clientX-ox;MAS.y=m.clientY-oy;masPlace()};mas.onpointerup=()=>{mas.onpointermove=null;mas.style.cursor=''}};
+addEventListener('resize',masPlace);$('name').addEventListener('input',saveAuto);
+applyLibs();renderDash();renderIot();masShow();restoreAuto();
+</script>
+<script>
+// Đăng ký PWA; không can thiệp vào Blockly hoặc kết nối thiết bị.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA service worker:', err)));
+}
+</script>
+</body></html>
