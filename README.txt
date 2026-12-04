@@ -18,3 +18,6 @@ Gói PWA tạo từ file DAT ROBO gốc của bạn. Giao diện và mã ứng d
 
 ## Không thay đổi
 Không chỉnh giao thức UART/NUS, code Blockly/Python, bố cục làm việc hoặc cách lưu dự án trong ứng dụng.
+
+
+Ban nay khong can tao folder icons. Ba file PNG nam ngay cung cap voi index.html. Upload tat ca cac file vao root repository GitHub.
