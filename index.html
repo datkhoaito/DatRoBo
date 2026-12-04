@@ -22,7 +22,7 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 #top.top-compact #name,
 #top.top-compact #bBle,
 #top.top-compact #bUsb{display:none!important}
-#top #bSet{order:99;margin-left:auto;flex:0 0 40px;position:sticky;right:0;z-index:3;background:#fff}
+#top #bSet{order:6;margin-left:auto;flex:none}
 #top #bBle{order:4}
 #top #bUsb{order:5}
 #top.top-compact #bSet{margin-left:auto}
@@ -34,14 +34,14 @@ button{border:0;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:
 .pill button.on{background:#fff;color:#0284c7;box-shadow:0 1px 3px #0003}
 #main{display:grid;grid-template-columns:170px minmax(0,1fr) 0;min-width:0;min-height:0;position:relative}
 #main.side{grid-template-columns:170px 1fr 40%}
-#cats{padding:10px 8px;overflow:auto;box-shadow:2px 0 4px #0001;z-index:5;background:#fff;position:relative;touch-action:pan-y}
+#cats{padding:10px 8px;overflow:auto;box-shadow:2px 0 4px #0001;z-index:5;background:#fff}
 #cats button{display:block;width:100%;margin-bottom:5px;padding:10px 12px;border-radius:6px;color:#fff;font-weight:700;text-align:left;text-transform:uppercase;font-size:13px}
 #cats button.sel{outline:3px solid #0f172a55}
 #blk{min-width:0;min-height:0;position:relative}.blocklyToolboxDiv{display:none!important}
-/* Các nút thao tác Blockly gọn theo kích thước màn hình */
-.blocklyZoom,.blocklyTrash{transform:scale(.72);transform-box:fill-box;transform-origin:center;opacity:.92}
-.blocklyZoom>image,.blocklyTrash>image{width:48px!important;height:48px!important}
-.blocklyScrollbarHorizontal,.blocklyScrollbarVertical{display:none!important}
+/* Giữ lại các điều khiển Blockly, thu gọn vừa đủ để không che workspace. */
+.blocklyZoom,.blocklyTrash{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important}
+.blocklyZoom image,.blocklyTrash image{width:28px!important;height:28px!important}
+.blocklyScrollbar,.blocklyScrollbarHorizontal,.blocklyScrollbarVertical{display:none!important;visibility:hidden!important}
 .blocklyFlyout{font-size:12px}
 #fab{position:absolute;right:20px;bottom:20px;display:flex;flex-direction:column;gap:12px;z-index:6}
 #fab button{width:46px;height:46px;border-radius:50%;color:#fff;font-size:18px;box-shadow:0 2px 6px #0004}
@@ -498,30 +498,36 @@ let TOOLBOX=tbx();
 function requestLandscape(){try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
 addEventListener('pointerdown',requestLandscape,{once:true,passive:true});
 const ws=Blockly.inject('blk',{toolbox:TOOLBOX,theme:THEME,renderer:'zelos',media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',
- grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},move:{scrollbars:false,drag:true,wheel:false},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
+ grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
 cur=ws;
-// Kéo block từ vùng làm việc thả lên cột danh mục bên trái để xoá.
-// Dùng BLOCK_MOVE của Blockly: sự kiện này được phát sau khi thao tác kéo-thả
-// hoàn tất, ổn định hơn pointerup (Blockly có thể dùng pointer capture).
-let deleteCheckQueued=false;
-function checkDropToCategory(e){
- if(!e||e.type!==Blockly.Events.BLOCK_MOVE||!e.blockId||deleteCheckQueued)return;
- deleteCheckQueued=true;
+// Xoá block khi kéo thả trực tiếp lên cột danh mục bên trái.
+// Dùng tọa độ ngón tay/chuột lúc pointer-up (không dùng tâm block vì block
+// thường vẫn nằm trong vùng Blockly dù con trỏ đã ở trên toolbox).
+let deleteDragId=null;
+let deletePointer=null;
+document.addEventListener('pointerdown',e=>{
+ const node=e.target&&e.target.closest?e.target.closest('.blocklyDraggable'):null;
+ if(!node){deleteDragId=null;deletePointer=null;return;}
+ deleteDragId=node.getAttribute('data-id')||node.dataset?.id||null;
+ deletePointer={x:e.clientX,y:e.clientY};
+},true);
+document.addEventListener('pointermove',e=>{
+ if(deleteDragId)deletePointer={x:e.clientX,y:e.clientY};
+},true);
+document.addEventListener('pointerup',e=>{
+ const id=deleteDragId;
+ const pt={x:e.clientX,y:e.clientY};
+ deleteDragId=null;deletePointer=null;
+ if(!id)return;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  deleteCheckQueued=false;
-  const b=ws.getBlockById(e.blockId);
-  if(!b||b.isShadow()||!b.getSvgRoot())return;
-  // Chỉ xử lý block gốc; block con di chuyển theo kết nối không bị xoá riêng.
-  if(b.getParent())return;
-  const r=b.getSvgRoot().getBoundingClientRect(),c=$('cats').getBoundingClientRect();
-  const x=r.left+r.width/2,y=r.top+r.height/2;
-  if(x>=c.left&&x<=c.right&&y>=c.top&&y<=c.bottom){
-   try{b.dispose(true);gen();saveAuto()}
-   catch(err){console.warn('Không thể xoá block:',err)}
+  const b=ws.getBlockById(id);if(!b||b.isShadow())return;
+  const c=$('cats').getBoundingClientRect();
+  if(pt.x>=c.left&&pt.x<=c.right&&pt.y>=c.top&&pt.y<=c.bottom){
+   try{b.dispose(true);gen();saveAuto();}catch(err){console.warn('Không thể xoá block:',err)}
   }
  }));
-}
-ws.addChangeListener(checkDropToCategory);
+},true);
+document.addEventListener('pointercancel',()=>{deleteDragId=null;deletePointer=null},true);
 if(matchMedia('(max-width: 1024px)').matches){try{ws.setScale(0.78)}catch(e){}}
 addEventListener('resize',()=>{try{Blockly.svgResize(ws);if(ed)Blockly.svgResize(ed)}catch(e){} });
 if(matchMedia('(max-width: 1024px)').matches && screen.orientation && screen.orientation.lock){screen.orientation.lock('landscape').catch(()=>{});}
@@ -995,7 +1001,7 @@ function ctxMenu(w,ev){showMenu([...EV[w.type].map(([k,t])=>[t,()=>openEd(w,k,t)
  ['Đổi tên',()=>askName('Đổi tên thành phần',w.label,v=>{w.label=v;renderDash()})],
  ['Xoá',()=>{W=W.filter(x=>x!==w);renderDash();gen()},'del']],ev.clientX,ev.clientY)}
 function openEd(w,k,t){$('edT').textContent=w.label+' - '+t;$('ed').style.display='block';
- if(!ed)ed=Blockly.inject('edW',{toolbox:TOOLBOX,theme:THEME,renderer:'zelos',media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},move:{scrollbars:false,drag:true,wheel:false},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
+ if(!ed)ed=Blockly.inject('edW',{toolbox:TOOLBOX,theme:THEME,renderer:'zelos',media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',grid:{spacing:24,length:3,colour:'#e2e8f0',snap:true},zoom:{controls:true,wheel:true,minScale:.5,maxScale:2},trashcan:true});
  Blockly.svgResize(ed);ed.clear();const s=(w.code&&w.code[k])?w.code[k]:(DEFB[w.type]&&DEFB[w.type][k]&&W.find(x=>x.type===w.type)===w?DEFB[w.type][k]:null);if(s&&s.blocks)Blockly.serialization.workspaces.load(s,ed);
  cur=ed;edTarget=[w,k];layoutDash();setTimeout(()=>Blockly.svgResize(ed),30)}
 $('edOk').onclick=()=>{const[w,k]=edTarget;(w.code=w.code||{})[k]=ed.getAllBlocks(false).length?Blockly.serialization.workspaces.save(ed):{empty:1};
@@ -1074,7 +1080,8 @@ function layoutDash(){$('main').classList.toggle('dm',M!=='b'&&$('ed').style.dis
 function mode(m){M=m;$('top').classList.toggle('top-compact',m==='d'||m==='i');dash.classList.toggle('show',m==='d');$('iot').classList.toggle('show',m==='i');$('pyv').classList.toggle('show',m==='p');$('runControls').hidden=!(m==='b'||m==='p');
  ['b','p','d','i'].forEach(k=>$('m'+k.toUpperCase()).classList.toggle('on',k===m));
  Blockly.hideChaff();   /* đóng hộp chọn, menu, flyout nằm ngoài vùng Blockly */
- ws.getInjectionDiv().style.visibility=m==='b'?'visible':'hidden';   /* ẩn cả nút zoom, thùng rác của Blockly */
+ ws.getInjectionDiv().style.visibility=m==='b'?'visible':'hidden';
+ if(m==='b'){const svg=ws.getParentSvg();if(svg){svg.querySelectorAll('.blocklyZoom,.blocklyTrash').forEach(el=>{el.style.display='';el.style.visibility='visible';el.style.opacity='1'});}}
  if(m!=='b')ws.getToolbox().clearSelection();
  layoutDash();if(m==='b')setTimeout(()=>Blockly.svgResize(ws),30)}
 ['b','p','d','i'].forEach(k=>$('m'+k.toUpperCase()).onclick=()=>mode(k));
