@@ -1,22 +1,22 @@
 {
  "items": [
-  "lcd1602",
-  "max7219",
-  "oled",
-  "tm1637",
-  "ws2812b",
-  "dht",
-  "hcsr04",
-  "line",
   "bh1750",
+  "datalog",
+  "dht",
   "ds18b20",
   "ds3231",
-  "mpu6050",
-  "datalog",
   "espnow",
+  "hcsr04",
+  "iot",
+  "lcd1602",
+  "line",
+  "max7219",
+  "mpu6050",
   "nettools",
+  "oled",
   "pid",
   "stepper",
-  "iot"
+  "tm1637",
+  "ws2812b"
  ]
 }
