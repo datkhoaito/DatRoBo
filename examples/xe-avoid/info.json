@@ -1,0 +1,17 @@
+{
+ "name": {
+  "vi": "Xe tránh vật cản",
+  "en": "Obstacle-avoiding robot"
+ },
+ "description": {
+  "vi": "Xe đi thẳng; thấy vật cản gần hơn 22 cm (siêu âm TRIG 5, ECHO 18) thì rẽ trái. Mở bằng Sa bàn robot, chọn \"Tránh vật cản\".",
+  "en": "The robot drives straight and turns left when an obstacle is closer than 22 cm (ultrasonic TRIG 5, ECHO 18). Open in the Robot arena and pick \"Avoid obstacles\"."
+ },
+ "preview": "preview.svg",
+ "project": "project.json",
+ "mode": "b",
+ "requires": [
+  "hcsr04"
+ ],
+ "level": 1
+}

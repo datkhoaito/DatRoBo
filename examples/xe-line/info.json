@@ -1,0 +1,17 @@
+{
+ "name": {
+  "vi": "Xe dò line",
+  "en": "Line-following robot"
+ },
+ "description": {
+  "vi": "3 mắt dò line (GPIO 34, 35, 32) cho biết xe lệch bao nhiêu; xe chỉnh tốc độ hai bánh để bám vạch đen. Mở bằng Sa bàn robot, chọn \"Đường line\".",
+  "en": "Three line sensors (GPIO 34, 35, 32) tell how far off the line the robot is; it adjusts both wheels to follow the black line. Open in the Robot arena and pick \"Line track\"."
+ },
+ "preview": "preview.svg",
+ "project": "project.json",
+ "mode": "b",
+ "requires": [
+  "line"
+ ],
+ "level": 1
+}

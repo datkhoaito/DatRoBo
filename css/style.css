@@ -197,3 +197,25 @@ body.app-dark #aiStudio{background:#0f172a;color:#e2e8f0}body.app-dark .ai-card{
 .cat-lv.lv1{background:#dcfce7;color:#166534}.cat-lv.lv2{background:#ede9fe;color:#5b21b6}
 @media (max-height:480px){.cat-card img{aspect-ratio:21/9}.cat-chips{margin-bottom:6px}}
 @media (max-width:480px){.cat-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== Mô phỏng 3D ===== */
+#simOv{position:fixed;inset:0;z-index:95;background:#0f172a;color:#e2e8f0;display:flex;flex-direction:column}
+#simOv[hidden]{display:none}
+.sim-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1e293b;flex-wrap:wrap}
+.sim-bar b{margin-right:4px}.sim-tabs{display:flex;gap:4px;background:#0f172a;border-radius:999px;padding:3px}
+.sim-tabs button{border:0;background:transparent;color:#94a3b8;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.sim-tabs button.on{background:#334155;color:#fff}
+.sim-bar select{background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.sim-b{border:0;border-radius:8px;background:#334155;color:#fff;padding:6px 12px;font:inherit;cursor:pointer}
+#simRun{background:#0ea5e9}#simStopB{background:#ef4444}.sim-st{margin-left:auto;font-size:12px;color:#94a3b8}
+.sim-body{flex:1;display:flex;min-height:0}
+#simView{flex:1;min-width:0;position:relative;overflow:hidden}
+.sim-side{width:300px;overflow-y:auto;padding:10px;background:#111827;display:flex;flex-direction:column;gap:8px}
+.sim-side h4{margin:4px 0}
+.sim-row{display:flex;flex-direction:column;gap:3px;margin-bottom:6px;font-size:13px}.sim-row input[type=range]{width:100%}
+.sim-hold{border:1px solid #475569;background:#1e293b;color:#e2e8f0;border-radius:10px;padding:10px;font:inherit;touch-action:none;cursor:pointer}.sim-hold.on{background:#ef4444;border-color:#ef4444}
+.sim-empty{font-size:12px;color:#94a3b8}
+.sim-warn{background:#422006;color:#fde68a;border-radius:8px;padding:8px;font-size:12px}.sim-warn button{display:block;margin-top:6px;border:0;border-radius:6px;padding:5px 8px;background:#f59e0b;color:#1c1917;font:inherit;cursor:pointer}
+#simLog{margin:0;flex:1;min-height:90px;max-height:35vh;overflow-y:auto;background:#020617;border-radius:8px;padding:8px;font:11px/1.4 Consolas,monospace;color:#cbd5e1}
+#simLog .sim-err{color:#fca5a5}#simLog .sim-log{color:#7dd3fc}
+@media (max-width:760px),(orientation:portrait){.sim-body{flex-direction:column}.sim-side{width:auto;max-height:46%}}

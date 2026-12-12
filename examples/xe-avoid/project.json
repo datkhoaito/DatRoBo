@@ -1,0 +1,116 @@
+{
+ "version": 2,
+ "name": "Xe tránh vật cản",
+ "blocks": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "esp32_program",
+     "id": "esp32_program_149",
+     "x": 35,
+     "y": 35,
+     "inputs": {
+      "LOOP": {
+       "block": {
+        "type": "controls_if",
+        "id": "controls_if_148",
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "sr04_near",
+           "id": "sr04_near_141",
+           "fields": {
+            "TRIG": 5,
+            "ECHO": 18
+           },
+           "inputs": {
+            "CM": {
+             "shadow": {
+              "type": "math_number",
+              "id": "s140",
+              "fields": {
+               "NUM": 22
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "xe_move",
+           "id": "xe_move_143",
+           "fields": {
+            "DIR": "L"
+           },
+           "inputs": {
+            "SPD": {
+             "shadow": {
+              "type": "math_number",
+              "id": "s142",
+              "fields": {
+               "NUM": 50
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "esp32_delay",
+             "id": "esp32_delay_145",
+             "inputs": {
+              "SEC": {
+               "shadow": {
+                "type": "math_number",
+                "id": "s144",
+                "fields": {
+                 "NUM": 0.45
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "xe_move",
+           "id": "xe_move_147",
+           "fields": {
+            "DIR": "F"
+           },
+           "inputs": {
+            "SPD": {
+             "shadow": {
+              "type": "math_number",
+              "id": "s146",
+              "fields": {
+               "NUM": 60
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "extraState": {
+         "hasElse": true
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "dash": [],
+ "iot": [],
+ "libs": [],
+ "py": "",
+ "manual": false,
+ "settings": {
+  "iot": {}
+ }
+}

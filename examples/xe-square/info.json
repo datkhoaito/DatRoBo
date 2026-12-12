@@ -1,0 +1,15 @@
+{
+ "name": {
+  "vi": "Xe đi theo hình vuông",
+  "en": "Robot driving a square"
+ },
+ "description": {
+  "vi": "Đi thẳng 1,2 giây rồi rẽ phải 90 độ, lặp lại để vẽ hình vuông. Thử trên Sa bàn robot.",
+  "en": "Drive straight for 1.2 s then turn right 90 degrees, repeating to draw a square. Try it in the Robot arena."
+ },
+ "preview": "preview.svg",
+ "project": "project.json",
+ "mode": "b",
+ "requires": [],
+ "level": 1
+}

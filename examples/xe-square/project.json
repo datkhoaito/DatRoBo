@@ -1,0 +1,101 @@
+{
+ "version": 2,
+ "name": "Xe đi theo hình vuông",
+ "blocks": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "esp32_program",
+     "id": "esp32_program_181",
+     "x": 35,
+     "y": 35,
+     "inputs": {
+      "LOOP": {
+       "block": {
+        "type": "xe_move",
+        "id": "xe_move_174",
+        "fields": {
+         "DIR": "F"
+        },
+        "inputs": {
+         "SPD": {
+          "shadow": {
+           "type": "math_number",
+           "id": "s173",
+           "fields": {
+            "NUM": 60
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "esp32_delay",
+          "id": "esp32_delay_176",
+          "inputs": {
+           "SEC": {
+            "shadow": {
+             "type": "math_number",
+             "id": "s175",
+             "fields": {
+              "NUM": 1.2
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "xe_move",
+            "id": "xe_move_178",
+            "fields": {
+             "DIR": "R"
+            },
+            "inputs": {
+             "SPD": {
+              "shadow": {
+               "type": "math_number",
+               "id": "s177",
+               "fields": {
+                "NUM": 50
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "esp32_delay",
+              "id": "esp32_delay_180",
+              "inputs": {
+               "SEC": {
+                "shadow": {
+                 "type": "math_number",
+                 "id": "s179",
+                 "fields": {
+                  "NUM": 0.47
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "dash": [],
+ "iot": [],
+ "libs": [],
+ "py": "",
+ "manual": false,
+ "settings": {
+  "iot": {}
+ }
+}

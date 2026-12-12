@@ -1,0 +1,261 @@
+{
+ "version": 2,
+ "name": "Xe dò line",
+ "blocks": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "esp32_program",
+     "id": "esp32_program_172",
+     "x": 35,
+     "y": 35,
+     "inputs": {
+      "LOOP": {
+       "block": {
+        "type": "variables_set",
+        "id": "variables_set_154",
+        "fields": {
+         "VAR": {
+          "id": "var_u"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "line_err",
+           "id": "line_err_153",
+           "fields": {
+            "L": 34,
+            "C": 35,
+            "R": 32,
+            "LV": "1"
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "controls_if",
+          "id": "controls_if_169",
+          "inputs": {
+           "IF0": {
+            "block": {
+             "type": "logic_compare",
+             "id": "logic_compare_152",
+             "fields": {
+              "OP": "EQ"
+             },
+             "inputs": {
+              "A": {
+               "block": {
+                "type": "variables_get",
+                "id": "variables_get_150",
+                "fields": {
+                 "VAR": {
+                  "id": "var_u"
+                 }
+                }
+               }
+              },
+              "B": {
+               "shadow": {
+                "type": "math_number",
+                "id": "s151",
+                "fields": {
+                 "NUM": 9
+                }
+               }
+              }
+             }
+            }
+           },
+           "DO0": {
+            "block": {
+             "type": "xe_move",
+             "id": "xe_move_156",
+             "fields": {
+              "DIR": "S"
+             },
+             "inputs": {
+              "SPD": {
+               "shadow": {
+                "type": "math_number",
+                "id": "s155",
+                "fields": {
+                 "NUM": 0
+                }
+               }
+              }
+             }
+            }
+           },
+           "ELSE": {
+            "block": {
+             "type": "xe_motor",
+             "id": "xe_motor_162",
+             "fields": {
+              "M": "0"
+             },
+             "inputs": {
+              "SPD": {
+               "block": {
+                "type": "math_arithmetic",
+                "id": "math_arithmetic_161",
+                "fields": {
+                 "OP": "ADD"
+                },
+                "inputs": {
+                 "A": {
+                  "shadow": {
+                   "type": "math_number",
+                   "id": "s157",
+                   "fields": {
+                    "NUM": 50
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "math_arithmetic",
+                   "id": "math_arithmetic_160",
+                   "fields": {
+                    "OP": "MULTIPLY"
+                   },
+                   "inputs": {
+                    "A": {
+                     "shadow": {
+                      "type": "math_number",
+                      "id": "s158",
+                      "fields": {
+                       "NUM": 40
+                      }
+                     }
+                    },
+                    "B": {
+                     "block": {
+                      "type": "variables_get",
+                      "id": "variables_get_159",
+                      "fields": {
+                       "VAR": {
+                        "id": "var_u"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "xe_motor",
+               "id": "xe_motor_168",
+               "fields": {
+                "M": "1"
+               },
+               "inputs": {
+                "SPD": {
+                 "block": {
+                  "type": "math_arithmetic",
+                  "id": "math_arithmetic_167",
+                  "fields": {
+                   "OP": "MINUS"
+                  },
+                  "inputs": {
+                   "A": {
+                    "shadow": {
+                     "type": "math_number",
+                     "id": "s163",
+                     "fields": {
+                      "NUM": 50
+                     }
+                    }
+                   },
+                   "B": {
+                    "block": {
+                     "type": "math_arithmetic",
+                     "id": "math_arithmetic_166",
+                     "fields": {
+                      "OP": "MULTIPLY"
+                     },
+                     "inputs": {
+                      "A": {
+                       "shadow": {
+                        "type": "math_number",
+                        "id": "s164",
+                        "fields": {
+                         "NUM": 40
+                        }
+                       }
+                      },
+                      "B": {
+                       "block": {
+                        "type": "variables_get",
+                        "id": "variables_get_165",
+                        "fields": {
+                         "VAR": {
+                          "id": "var_u"
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "extraState": {
+           "hasElse": true
+          },
+          "next": {
+           "block": {
+            "type": "dev_delay_ms",
+            "id": "dev_delay_ms_171",
+            "inputs": {
+             "MS": {
+              "shadow": {
+               "type": "math_number",
+               "id": "s170",
+               "fields": {
+                "NUM": 20
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "u",
+    "id": "var_u"
+   }
+  ]
+ },
+ "dash": [],
+ "iot": [],
+ "libs": [],
+ "py": "",
+ "manual": false,
+ "settings": {
+  "iot": {}
+ }
+}

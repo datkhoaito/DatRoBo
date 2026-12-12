@@ -3,11 +3,11 @@
    - Tài nguyên AI (MediaPipe, model) nằm trong AI_CACHE, trùng AI_RESOURCE_CACHE trong index.html,
      nên tab "AI Resource" phản ánh đúng dữ liệu dùng offline.
    - API thời tiết, Firebase, MQTT... KHÔNG bị cache (luôn đi thẳng ra mạng). */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'dat-robo-pwa-' + VERSION;
 const AI_CACHE = 'datrobo-ai-assets-v1';
 
-const APP_FILES = ["./css/style.css", "./js/i18n.js", "./js/blockly-msg-en.js", "./js/core.js", "./js/blocks.js", "./js/workspace.js", "./js/dialogs.js", "./js/projects.js", "./js/library.js", "./js/codegen.js", "./js/program.js", "./js/examples.js", "./js/tutorials.js", "./js/menu.js", "./js/device.js", "./js/repl-flash.js", "./js/panel.js", "./js/project-file.js", "./js/editor.js", "./js/iot.js", "./js/ui-utils.js", "./js/ai-blocks.js", "./js/ai-core.js", "./js/ai-vision.js", "./js/ai-voice.js", "./js/ai-assets.js", "./js/ai-ui.js", "./js/pwa.js"];
+const APP_FILES = ["./css/style.css", "./js/i18n.js", "./js/blockly-msg-en.js", "./js/core.js", "./js/blocks.js", "./js/workspace.js", "./js/dialogs.js", "./js/projects.js", "./js/library.js", "./js/codegen.js", "./js/program.js", "./js/examples.js", "./js/tutorials.js", "./js/menu.js", "./js/device.js", "./js/repl-flash.js", "./js/panel.js", "./js/project-file.js", "./js/editor.js", "./js/iot.js", "./js/ui-utils.js", "./js/ai-blocks.js", "./js/ai-core.js", "./js/ai-vision.js", "./js/ai-voice.js", "./js/ai-assets.js", "./js/ai-ui.js", "./js/pwa.js", "./js/sim3d.js", "./js/sim.js", "./sim/core.mjs", "./sim/worker.mjs", "./sim/prelude.py"];
 const SHELL_REQUIRED = ['./index.html', './manifest.webmanifest', ...APP_FILES];
 const SHELL_OPTIONAL = ['./icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 // Thư viện đóng gói sẵn trong ./vendor (Blockly, MQTT, esptool-js). Danh sách tệp nằm trong vendor/files.json
@@ -116,6 +116,15 @@ async function appAsset(event, req, url) {
   return res || (req.mode === 'navigate' && await cache.match('./index.html')) || Response.error();
 }
 
+// Bật cô lập nguồn gốc (COOP/COEP) để trang dùng được SharedArrayBuffer: mô phỏng cảm biến trực tiếp.
+function isolate(res) {
+  if (!res || res.type === 'opaque' || res.status === 0 || res.status === 101 || res.status === 204 || res.status === 304) return res;
+  const h = new Headers(res.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || req.headers.has('range')) return;
@@ -124,6 +133,6 @@ self.addEventListener('fetch', event => {
   const same = url.origin === self.location.origin;
   if (!same && !CDN_HOSTS.includes(url.host) && url.host !== 'storage.googleapis.com') return; // API: đi thẳng ra mạng
   if (isAiAsset(url)) event.respondWith(aiAsset(req));
-  else if (same) event.respondWith(appAsset(event, req, url));
+  else if (same) event.respondWith(appAsset(event, req, url).then(isolate));
   else event.respondWith(cdnAsset(req));
 });
