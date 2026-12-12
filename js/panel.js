@@ -97,6 +97,7 @@ let M='b';
 function layoutDash(){$('main').classList.toggle('dm',M!=='b'&&$('ed').style.display!=='block')}
 function mode(m){M=m;if(m==='a')aiEnsureInit();$('top').classList.toggle('top-compact',m==='d'||m==='i'||m==='a');dash.classList.toggle('show',m==='d');$('iot').classList.toggle('show',m==='i');$('aiStudio').classList.toggle('show',m==='a');$('pyv').classList.toggle('show',m==='p');$('runControls').hidden=!(m==='b'||m==='p');
  ['b','p','d','i','a'].forEach(k=>$('m'+k.toUpperCase()).classList.toggle('on',k===m));
+ try{if(Blockly.WidgetDiv)Blockly.WidgetDiv.hide();if(Blockly.DropDownDiv)Blockly.DropDownDiv.hideWithoutAnimation()}catch(e){dwarn(e)}
  Blockly.hideChaff();   /* đóng hộp chọn, menu, flyout nằm ngoài vùng Blockly */
  ws.getInjectionDiv().style.visibility=m==='b'?'visible':'hidden';
  if(m==='b'){

@@ -219,3 +219,5 @@ body.app-dark #aiStudio{background:#0f172a;color:#e2e8f0}body.app-dark .ai-card{
 #simLog{margin:0;flex:1;min-height:90px;max-height:35vh;overflow-y:auto;background:#020617;border-radius:8px;padding:8px;font:11px/1.4 Consolas,monospace;color:#cbd5e1}
 #simLog .sim-err{color:#fca5a5}#simLog .sim-log{color:#7dd3fc}
 @media (max-width:760px),(orientation:portrait){.sim-body{flex-direction:column}.sim-side{width:auto;max-height:46%}}
+
+#simInj select,#simInj input{width:100%;box-sizing:border-box;margin-bottom:4px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:6px;font:inherit}#simInj input[hidden]{display:none}#simInj .sim-hold{width:100%}

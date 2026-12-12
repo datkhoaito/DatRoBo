@@ -3,7 +3,7 @@
    - Tài nguyên AI (MediaPipe, model) nằm trong AI_CACHE, trùng AI_RESOURCE_CACHE trong index.html,
      nên tab "AI Resource" phản ánh đúng dữ liệu dùng offline.
    - API thời tiết, Firebase, MQTT... KHÔNG bị cache (luôn đi thẳng ra mạng). */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = 'dat-robo-pwa-' + VERSION;
 const AI_CACHE = 'datrobo-ai-assets-v1';
 

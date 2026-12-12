@@ -16,3 +16,15 @@ Trình duyệt không hỗ trợ thì chạy chế độ dự phòng: chỉnh c�
 
 Thêm thiết bị mới: thêm bộ giải mã vào `core.mjs` (hàm `i2cWrite`, `onPin`...), thêm lớp giả vào `prelude.py` nếu cần
 module mới, và thêm một hàm dựng 3D vào `F` trong `sim3d.js`.
+
+## Gửi dữ liệu thử, tốc độ, cảnh báo
+
+- Hộp thư giao diện -> chương trình: `inp[200]` = loại (0 trống, 1 ESP-NOW, 2 MQTT `topic\0nội dung`, 3 Bluetooth, 4 phản hồi HTTP),
+  `inp[201]` = độ dài, `inp[202..]` = mã ký tự (tối đa 300). Prelude đọc bằng `hw.inject_pop()` mỗi lần `sleep` (`_poll_inject`).
+  Cần `SharedArrayBuffer`; không có thì gửi xong chương trình khởi động lại với gói đó.
+- `machine.Timer` chạy thật (kiểm tra mỗi lần `sleep`, độ phân giải theo thời gian chờ).
+- Tốc độ `inp[81]`: 100 = 1×; `>= 100000` = "Tối đa" (đồng hồ ảo nhảy qua mỗi lần chờ, mỗi lần chỉ tốn khoảng 1 ms thật).
+  Đồng hồ ảo cộng dồn nên đổi tốc độ giữa chừng không làm `ticks_ms` nhảy lùi.
+- Chưa mô phỏng: `_thread` (hiện hộp cảnh báo), UART/SPI phần cứng, `asyncio`.
+- Cảnh báo (không chặn): ghi ra chân 34-39 (chỉ vào) và dùng chân 6-11 (flash).
+- `scanCode` lấy lời gọi `*_init(...)` CUỐI CÙNG trong mã, vì mã thư viện có sẵn lời gọi mặc định nằm trước lời gọi của người dùng.

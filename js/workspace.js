@@ -40,7 +40,11 @@ document.addEventListener('pointerup',e=>{
   const block=ws.getBlockById(drag.id);
   if(!block||block.isShadow())return;
   try{
-   block.dispose(true);
+   /* dispose(false): xoá cả block được kéo lẫn toàn bộ các block nối phía dưới nó
+      (đúng những gì người dùng đang kéo). dispose(true) chỉ xoá 1 block rồi nối lại chồng. */
+   Blockly.Events.setGroup(true);
+   try{block.dispose(false)}finally{Blockly.Events.setGroup(false)}
+   try{Blockly.hideChaff();if(Blockly.WidgetDiv)Blockly.WidgetDiv.hide()}catch(e){dwarn(e)}
    gen();
    saveAuto();
   }catch(err){console.warn(i18t('Không thể xoá block:'),err)}

@@ -15,7 +15,9 @@ export function defaultInputs(inp) {
 const STEP_SEQ = ['1000', '1100', '0100', '0110', '0010', '0011', '0001', '1001'];
 
 export function scanCode(code) {
-  const R = re => { const m = code.match(re); return m ? m.slice(1).map(Number) : null; };
+  /* Lấy kết quả khớp CUỐI CÙNG: mã thư viện chứa sẵn lời gọi mặc định (vd tm_init(18, 19) trong _td()) nằm trước lời gọi của người dùng */
+  const last = re => { const g = new RegExp(re.source, 'g'); let m, r = null; while ((m = g.exec(code))) r = m; return r; };
+  const R = re => { const m = last(re); return m ? m.slice(1).map(Number) : null; };
   const has = re => re.test(code);
   return {
     tm: has(/\btm_(?:init|number|time|text|bright|clear)\(/) ? (R(/tm_init\((\d+), (\d+)\)/) || [18, 19]) : null,
@@ -26,7 +28,7 @@ export function scanCode(code) {
     bh: has(/\bbh_(?:init|lux)\(/), mpu: has(/\bmpu_(?:init|accel|gyro|angle)\(/), rtc: has(/\brtc_(?:init|set|get|text)\(/),
     sr04: has(/\bsr04_(?:cm|near)\(/), dht: has(/\bdht_(?:temp|hum)\(/), ds18: has(/\bds18_temp\(/),
     xe: has(/\b(?:xe_move|dong_co|xe_joy|xe_dung)\(/),
-    xeCfg: R(/xe_cau_hinh\((\d+), (\d+), (\d+), (\d+), '(\w+)'\)/) ? code.match(/xe_cau_hinh\((\d+), (\d+), (\d+), (\d+), '(\w+)'\)/).slice(1) : null,
+    xeCfg: (m => m ? m.slice(1) : null)(last(/xe_cau_hinh\((\d+), (\d+), (\d+), (\d+), '(\w+)'\)/)),
     sr04Pins: R(/sr04_(?:cm|near)\((\d+), (\d+)/), line: R(/line_err\((\d+), (\d+), (\d+), (\d)\)/), lineOne: R(/line_black\((\d+), (\d)\)/)
   };
 }
@@ -36,8 +38,10 @@ export async function runSim({ mpUrl, prelude, code, inp, post, limitMs = 0, spe
   const cfg = scanCode(code);
   const hasSAB = typeof SharedArrayBuffer !== 'undefined';
   const sleepArr = hasSAB ? new Int32Array(new SharedArrayBuffer(4)) : null;
-  let spd = speed, t0 = performance.now(), extraMs = 0, lastPost = 0, stopped = false;
-  const nowMs = () => (performance.now() - t0) * spd + extraMs;
+  const MAXSPD = 100000;   /* inp[81] >= MAXSPD: chế độ "tối đa", bỏ qua thời gian chờ */
+  let spd = speed >= MAXSPD / 100 ? 1 : speed, vt = 0, lastReal = performance.now(), extraMs = 0, lastPost = 0, stopped = false;
+  /* Đồng hồ cộng dồn: đổi tốc độ giữa chừng chỉ ảnh hưởng đoạn sau, thời gian không bị nhảy lùi/tiến */
+  const nowMs = () => { const r = performance.now(); vt += (r - lastReal) * spd; lastReal = r; return vt + extraMs; };
 
   // ---- trạng thái thiết bị ----
   const st = { out: new Uint8Array(40), mode: new Int8Array(40).fill(-1), pull: new Int8Array(40).fill(-1), pwm: {}, np: {}, d: {} };
@@ -190,10 +194,22 @@ export async function runSim({ mpUrl, prelude, code, inp, post, limitMs = 0, spe
     return st.mode[n] === 1 ? st.out[n] : 0;
   };
 
+  const warned = new Set();
+  const warn = (k, pin) => { const key = k + ':' + (pin ?? ''); if (warned.has(key)) return; warned.add(key); post({ t: 'warnbox', k, pin }); };
+  const pinWarn = (n, asOutput) => { if (asOutput && n >= 34 && n <= 39) warn('inonly', n); if (n >= 6 && n <= 11) warn('flash', n); };
+  /* Hộp thư 1 ô để giao diện gửi dữ liệu giả vào chương trình: inp[200]=loại (0 = trống), inp[201]=độ dài, inp[202..]=mã ký tự */
+  const MB = 200;
   let mp, lastOut = -1;
   const out = [];
   const hw = {
     sleep_ms: (ms) => {
+      if (inp[81] >= MAXSPD) {
+        spd = 1;
+        if (inp[80] || (limitMs && nowMs() > limitMs)) { stopped = true; return true; }
+        extraMs += ms; waitReal(1); flush(false);
+        if (inp[80] || (limitMs && nowMs() > limitMs)) { stopped = true; return true; }
+        return false;
+      }
       let rem = ms, end = nowMs() + ms;
       if (inp[81] > 0) spd = inp[81] / 100;
       while (rem > 0) {
@@ -210,14 +226,21 @@ export async function runSim({ mpUrl, prelude, code, inp, post, limitMs = 0, spe
     sleep_us: (us) => { extraMs += us / 1000; },
     ticks_ms: () => Math.floor(nowMs()) & 0x3FFFFFFF,
     ticks_us: () => Math.floor(nowMs() * 1000) & 0x3FFFFFFF,
-    pin_cfg: (n, mode, pull) => { if (n < 0 || n > 39) return; const m0 = st.mode[n], p0 = st.pull[n]; if (mode >= 0) st.mode[n] = mode; if (pull >= 0) st.pull[n] = pull; disc('pin', { pin: n }); if (m0 !== st.mode[n] || p0 !== st.pull[n]) post({ t: 'pincfg', pin: n, mode: st.mode[n], pull: st.pull[n] }); },
+    pin_cfg: (n, mode, pull) => { if (n < 0 || n > 39) return; if (mode >= 0) pinWarn(n, mode === 1 || mode === 2); else pinWarn(n, false); const m0 = st.mode[n], p0 = st.pull[n]; if (mode >= 0) st.mode[n] = mode; if (pull >= 0) st.pull[n] = pull; disc('pin', { pin: n }); if (m0 !== st.mode[n] || p0 !== st.pull[n]) post({ t: 'pincfg', pin: n, mode: st.mode[n], pull: st.pull[n] }); },
     pin_write: (n, v) => { if (n < 0 || n > 39) return; if (st.mode[n] === 1) lastOut = n; const prev = st.out[n]; st.out[n] = v ? 1 : 0; if (!seen.has('pin:' + n)) disc('pin', { pin: n }); if (watch.has(n)) onPin(n, st.out[n], prev); flush(false); },
     pin_read: pinRead,
     irq_watch: (n) => { irqWatch.add(n); irqLast[n] = pinRead(n); },
     irq_poll: () => { const ev = []; for (const n of irqWatch) { const v = pinRead(n); if (v !== irqLast[n]) { irqLast[n] = v; ev.push(n, v); } } return ev; },
     adc_reg: (n) => disc('adc', { pin: n }),
     adc_read: (n) => inp[40 + n] | 0,
-    pwm_set: (n, f, d) => { st.pwm[n] = [f, d]; disc('pwm', { pin: n }); flush(false); },
+    pwm_set: (n, f, d) => { st.pwm[n] = [f, d]; pinWarn(n, true); disc('pwm', { pin: n, f }); flush(false); },
+    inject_pop: () => {
+      const k = Atomics.load(inp, MB); if (!k) return [];
+      const n = Math.min(Atomics.load(inp, MB + 1), 300); let s = '';
+      for (let i = 0; i < n; i++) s += String.fromCodePoint(Atomics.load(inp, MB + 2 + i));
+      Atomics.store(inp, MB, 0); return [k, s];
+    },
+    warn: (k) => warn(k),
     pwm_off: (n) => { delete st.pwm[n]; },
     i2c_scan: () => present(),
     i2c_write: (a, b) => i2cWrite(a, b),

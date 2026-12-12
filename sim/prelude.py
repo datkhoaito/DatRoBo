@@ -17,7 +17,49 @@ class _Dummy:
 def _stop():
   raise SystemExit
 _irqs = {}
+_timers = []
+_inj = {'esp': [], 'mq': [], 'http': ''}
+_ble = [None, 2, False]
+_esp = [None]
+def _dispatch(k, s):
+  if k == 1:
+    _inj['esp'].append(s)
+    e = _esp[0]
+    if e and e.cb:
+      e.cb(e)
+  elif k == 2:
+    _inj['mq'].append(s)
+  elif k == 3:
+    b = _ble[0]
+    if b and b.h:
+      if not _ble[2]:
+        _ble[2] = True
+        b.h(1, (0, 0, b''))
+      b.buf[_ble[1]] = (s + '\n').encode()
+      b.h(3, (0, _ble[1]))
+    else:
+      hw.log('ble', 'chương trình chưa đăng ký nhận Bluetooth')
+  elif k == 4:
+    _inj['http'] = s
+def _poll_inject():
+  while True:
+    m = list(hw.inject_pop())
+    if not m:
+      return
+    _dispatch(m[0], m[1])
+def _fire_timers():
+  now = hw.ticks_ms()
+  for t in list(_timers):
+    if t.cb and _ticks_diff(now, t.due) >= 0:
+      if t.mode == 0:
+        _timers.remove(t)
+      else:
+        t.due = _ticks_add(t.due, t.per)
+        if _ticks_diff(now, t.due) >= 0:
+          t.due = _ticks_add(now, t.per)
+      t.cb(t)
 def _irq():
+  _poll_inject()
   if _irqs:
     ev = list(hw.irq_poll())
     for i in range(0, len(ev), 2):
@@ -27,9 +69,28 @@ def _irq():
       if h and ((lv == 1 and (h[1] & 1)) or (lv == 0 and (h[1] & 2))):
         h[0](Pin(p))
 def _sleep_ms(ms):
-  if hw.sleep_ms(int(ms)):
-    _stop()
-  _irq()
+  ms = int(ms)
+  if _timers:
+    end = _ticks_add(hw.ticks_ms(), ms)
+    while True:
+      now = hw.ticks_ms()
+      rem = _ticks_diff(end, now)
+      if rem <= 0:
+        break
+      nxt = 1
+      if _timers:
+        nxt = min(_ticks_diff(t.due, now) for t in _timers)
+      step = rem if rem < nxt else nxt
+      if step < 1:
+        step = 1
+      if hw.sleep_ms(step):
+        _stop()
+      _irq()
+      _fire_timers()
+  else:
+    if hw.sleep_ms(ms):
+      _stop()
+    _irq()
 def _sleep(s):
   _sleep_ms(s * 1000)
 def _sleep_us(us):
@@ -159,11 +220,25 @@ class Timer:
   ONE_SHOT = 0
   PERIODIC = 1
   def __init__(self, id=-1):
-    pass
-  def init(self, *a, **k):
-    hw.log('warn', 'Timer chưa được mô phỏng')
+    self.cb = None
+    self.due = 0
+    self.per = 0
+    self.mode = 1
+  def init(self, mode=1, period=-1, callback=None, freq=-1, tick_hz=1000):
+    if freq is not None and freq > 0:
+      period = int(1000 / freq)
+    self.mode = mode
+    self.per = max(1, int(period))
+    self.cb = callback
+    self.due = _ticks_add(hw.ticks_ms(), self.per)
+    if self not in _timers:
+      _timers.append(self)
   def deinit(self):
-    pass
+    self.cb = None
+    if self in _timers:
+      _timers.remove(self)
+  def value(self):
+    return 0
 
 def time_pulse_us(pin, level, timeout_us=1000000):
   d = hw.sr04_us(pin.id)
@@ -259,14 +334,19 @@ class _WLAN:
 sys.modules['network'] = _Mod(WLAN=_WLAN, STA_IF=0, AP_IF=1, STAT_GOT_IP=3)
 sys.modules['ntptime'] = _Mod(settime=lambda: None)
 
+_js = __import__('json')
 class _Resp:
   def __init__(self, url):
+    _poll_inject()
     self.status_code = 200
-    self.text = ''
-    self.content = b''
+    self.text = _inj['http']
+    self.content = self.text.encode()
     self.url = url
   def json(self):
-    return {}
+    try:
+      return _js.loads(self.text)
+    except Exception:
+      return {}
   def close(self):
     pass
 def _get(url, *a, **k):
@@ -294,9 +374,14 @@ class MQTTClient:
   def subscribe(self, topic, qos=0):
     hw.log('mqtt', 'đăng ký ' + str(topic))
   def check_msg(self):
-    pass
+    _poll_inject()
+    if _inj['mq'] and self.cb:
+      t, _, m = _inj['mq'].pop(0).partition('\x00')
+      self.cb(t.encode(), m.encode())
   def wait_msg(self):
-    pass
+    while not _inj['mq']:
+      _sleep_ms(20)
+    self.check_msg()
   def ping(self):
     pass
 _um = _Mod(simple=_Mod(MQTTClient=MQTTClient), robust=_Mod(MQTTClient=MQTTClient))
@@ -305,28 +390,57 @@ sys.modules['umqtt.simple'] = _um.simple
 sys.modules['umqtt.robust'] = _um.robust
 
 class ESPNow:
+  def __init__(self):
+    self.cb = None
+    _esp[0] = self
   def active(self, a=None):
     return True
   def add_peer(self, mac, *a, **k):
     pass
-  def send(self, mac, msg, *a):
-    hw.log('espnow', 'gửi ' + str(msg))
+  def send(self, mac, msg=None, *a):
+    hw.log('espnow', 'gửi ' + str(msg if msg is not None else mac))
     return True
-  def recv(self, timeout=0):
-    return (None, None)
+  def any(self):
+    _poll_inject()
+    return len(_inj['esp']) > 0
+  def recv(self, timeout=None):
+    t = 300000 if timeout is None else timeout
+    end = _ticks_add(hw.ticks_ms(), int(t))
+    while True:
+      _poll_inject()
+      if _inj['esp']:
+        return (b'\x24\x6f\x28\xaa\xbb\xcc', _inj['esp'].pop(0).encode())
+      rem = _ticks_diff(end, hw.ticks_ms())
+      if rem <= 0:
+        return (None, None)
+      _sleep_ms(20 if rem > 20 else rem)
+  irecv = recv
   def irq(self, f):
-    pass
+    self.cb = f
 sys.modules['espnow'] = _Mod(ESPNow=ESPNow)
 
 class BLE:
+  def __init__(self):
+    self.h = None
+    self.buf = {}
   def active(self, a=None):
     return True
   def irq(self, h):
-    pass
+    self.h = h
+    _ble[0] = self
   def config(self, *a, **k):
     return b'\x01\x02\x03\x04\x05\x06'
   def gatts_register_services(self, s):
-    return tuple(tuple(range(1, len(x[1]) + 1)) for x in s)
+    r = tuple(tuple(range(1, len(x[1]) + 1)) for x in s)
+    if r and len(r[0]) > 1:
+      _ble[1] = r[0][1]
+    return r
+  def gatts_read(self, h):
+    return self.buf.get(h, b'')
+  def gatts_write(self, h, d, *a):
+    self.buf[h] = bytes(d)
+  def gatts_notify(self, conn, h, d=None):
+    hw.log('ble', 'gửi ' + str(bytes(d) if d is not None else self.buf.get(h, b'')))
   def __getattr__(self, n):
     return lambda *a, **k: None
 class _BT:
@@ -340,7 +454,8 @@ sys.modules['bluetooth'] = _BT()
 sys.modules['ubluetooth'] = sys.modules['bluetooth']
 
 def _thread_start(f, args=()):
-  hw.log('warn', 'Chạy nền (_thread) chưa được mô phỏng')
+  hw.log('warn', 'Chạy nền (_thread) chưa được mô phỏng: phần chạy nền bị bỏ qua')
+  hw.warn('thread')
 sys.modules['_thread'] = _Mod(start_new_thread=_thread_start, allocate_lock=_Dummy)
 sys.modules['micropython'] = _Mod(const=lambda x: x, schedule=lambda f, a: f(a), kbd_intr=lambda *a: None, mem_info=lambda *a: None, opt_level=lambda *a: 0)
 sys.modules['esp32'] = _Mod(raw_temperature=lambda: 128, hall_sensor=lambda: 0)
